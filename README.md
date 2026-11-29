@@ -184,6 +184,19 @@ The History tab (`site/history.html`) is the group's story as one long scroll: t
 - If a beat's facts stop being true (a game added out of date order can change who led when), that beat is left out and the build prints `history: warning: ...`. If the whole script fails, the build still finishes, prints `warning: history: not rebuilt`, and the tab keeps the last good copy, `data/history.js`. Every good build refreshes that copy; commit it with the games.
 - `python scripts/history.py -v` (after a build) prints every beat's text.
 
+## Catan Wrapped
+
+The Wrapped page (`site/wrapped.html`) is each player's year-end reel, plus the table's finale. The reels are phone-sized cards, like Spotify Wrapped.
+- **Story view:** one card at a time. Tap the right or left side, or use the arrow keys.
+- **All cards view:** a whole reel laid out at once.
+- **Links:** `wrapped.html#jd` opens JD's reel, `#jd/7` its 7th card, `#jd/all` every card, and `#table` the finale. With no link it opens on the player highlighted on the main site.
+
+The reels are made outside this repo, in `../wrapped-2025/`, because writing their copy needs Claude. That folder's `port_to_site.py` writes two things here:
+- `site/wrapped-cards.js`: the cards' markup, animations and view logic, copied from the Wrapped canvas where they're designed. Don't edit it by hand.
+- `data/wrapped/<year>.json`: the data the cards show.
+
+`site/wrapped.js` draws the cards and moves between them. `build.py` writes every year's data to `dist/data/wrapped.js`, and the page shows the latest year. With no `data/wrapped/` folder, the page says Wrapped isn't out yet.
+
 ## Project layout
 
 ```
@@ -193,6 +206,7 @@ scripts/fetch_twosheep.py   (local only, not in the repo) pulls game summaries a
 scripts/twosheep_replay.py  (local only, not in the repo) replays each game into raw/twosheep/replay_stats/
 scripts/import_twosheep.py  turns them into games.json and replays.json entries
 scripts/history.py          the History tab's data (run by build.py)
+data/wrapped/    each year's Catan Wrapped reels (written by ../wrapped-2025/port_to_site.py)
 tests/           unittest suite and synthetic fixtures
 site/            index.html, styles.css, app.js, charts.js (no build step, no dependencies)
 .github/         workflow that builds and deploys to Pages

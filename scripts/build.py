@@ -873,6 +873,16 @@ def add_recaps(stats, data_dir, write):
 HISTORY_SCRIPT = Path(__file__).resolve().parent / "history.py"
 
 
+def add_wrapped(data_dir, out_dir):
+    """Write data/wrapped.js for Catan Wrapped (wrapped.html): every year's reels from data/wrapped/<year>.json,
+    as one script so the page also works opened from disk. Those files come from the Wrapped pipeline, which
+    lives outside this repo (it needs Claude); with none, the page says Wrapped isn't out yet."""
+    years = {p.stem: load_json(p) for p in sorted((data_dir / "wrapped").glob("*.json"))}
+    (out_dir / "data" / "wrapped.js").write_text(
+        "window.CATAN_WRAPPED = " + json.dumps(years, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+    return sorted(years)
+
+
 def add_history(data_dir, out_dir, script=HISTORY_SCRIPT):
     """Write data/history.js for the History tab (history.html) by running scripts/history.py on the stats just
     written. It needs the hand-named eras in data/history_eras.json, so a data folder without them (the test
@@ -949,6 +959,7 @@ def build(check_only=False, data_dir=DATA, out_dir=DIST, write_recaps=False):
         "window.CATAN_STATS = " + json.dumps(stats, separators=(",", ":")) + ";\n", encoding="utf-8")
     (out_dir / ".nojekyll").write_text("")
     add_history(data_dir, out_dir)
+    add_wrapped(data_dir, out_dir)
     print(f"built {out_dir.name}/ from {n} games")
     return 0
 

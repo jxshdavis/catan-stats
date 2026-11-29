@@ -1,0 +1,62 @@
+/* Catan Wrapped (wrapped.html): a dark stage for the phone-sized cards, which bring their own colours and type.
+   The cards' animation styles come from wrapped-cards.js. --s is the card scale, set by wrapped.js. */
+:root { color-scheme: dark; --s: 1; --ink: #f3efe6; --dim: #b9b5ac; --line: #4a4743; --gold: #e3b23c; }
+html, body { margin: 0; background: #0d0c0b; color: var(--ink); font-family: Inter, system-ui, sans-serif; }
+
+.wr-skip { position: absolute; left: -9999px; }
+.wr-skip:focus { left: 16px; top: 8px; z-index: 10; padding: 6px 10px; border-radius: 8px; background: var(--ink); color: #161514; }
+.wr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.wr-top { max-width: 1180px; margin: 0 auto; padding: 14px 16px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.wr-home { font-size: 13px; color: var(--dim); text-decoration: none; }
+.wr-home:hover { color: var(--ink); }
+.wr-title { margin: 0; font-family: Newsreader, Georgia, serif; font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
+.wr-title span { color: var(--gold); }
+.wr-view { margin-left: auto; display: flex; gap: 6px; }
+.wr-pick { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
+
+.wr-chip { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px; box-sizing: border-box;
+  border: 1.5px solid var(--line); border-radius: 17px; color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 700; }
+.wr-chip i { width: 11px; height: 12px; flex: none; background: var(--c);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.wr-chip:hover { border-color: #8d897f; }
+.wr-chip[aria-current="page"] { background: var(--ink); border-color: var(--ink); color: #161514; }
+.wr-chip-view { font-weight: 600; }
+.wr-chip:focus-visible, .wr-tap:focus-visible, .wr-home:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+#wr-page:focus { outline: none; }
+
+/* The cards inherit their base type from here, as they do from the canvas's frame. */
+.wr-cards { font-family: Inter, system-ui, sans-serif; color: #161514; }
+
+.wr-story { padding: 0 12px 20px; }
+.wr-progress { display: flex; gap: 4px; width: calc(360px * var(--s)); margin: 0 auto 10px; }
+.wr-progress i { flex: 1; height: 3px; border-radius: 2px; background: var(--line); }
+.wr-progress i.on { background: var(--ink); }
+.wr-stage { position: relative; width: calc(360px * var(--s)); height: calc(640px * var(--s)); margin: 0 auto; }
+.wr-fit { position: absolute; left: 0; top: 0; width: 360px; height: 640px; transform: scale(var(--s)); transform-origin: 0 0; }
+.wr-tap { position: absolute; top: 0; bottom: 0; padding: 0; border: 0; border-radius: calc(28px * var(--s));
+  background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wr-tap:disabled { cursor: default; }
+.wr-prev { left: 0; width: 35%; }
+.wr-next { right: 0; width: 65%; }
+/* On a screen with a mouse, an arrow shows where a click goes. */
+.wr-tap::after { position: absolute; top: 50%; width: 36px; height: 36px; margin-top: -18px; border-radius: 50%;
+  background: rgba(13, 12, 11, .6); color: var(--ink); font-size: 24px; line-height: 34px; text-align: center; opacity: 0; transition: opacity .15s; }
+.wr-prev::after { content: "‹"; left: 10px; }
+.wr-next::after { content: "›"; right: 10px; }
+@media (hover: hover) { .wr-tap:not(:disabled):hover::after { opacity: 1; } }
+.wr-tap:focus-visible::after { opacity: 1; }
+.wr-hint { margin: 12px 0 0; text-align: center; font-size: 12px; color: #8d897f; }
+
+.wr-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; padding: 4px 12px 32px; }
+.wr-cell { width: calc(360px * var(--s)); height: calc(640px * var(--s)); }
+.wr-cell > div { transform: scale(var(--s)); transform-origin: 0 0; }
+
+.wr-empty { padding: 64px 16px; text-align: center; font-family: Newsreader, Georgia, serif; font-size: 22px; color: var(--dim); }
+
+@media (max-width: 560px) {
+  .wr-top { padding: 10px 12px 10px; gap: 8px 12px; }
+  .wr-title { font-size: 20px; }
+  .wr-chip { height: 30px; padding: 0 10px; font-size: 12px; }
+  .wr-hint { display: none; }
+}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wrapped | Catan Night</title>
+  <meta name="description" content="Catan Wrapped: each player's year at the table, and the table's own finale.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,1 29,8.5 29,23.5 16,31 3,23.5 3,8.5' fill='%23e3b23c'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="wrapped.css">
+</head>
+<body>
+  <a class="wr-skip" href="#wr-page">Skip to the cards</a>
+  <header class="wr-top">
+    <a class="wr-home" href="./">← Catan Night</a>
+    <h1 class="wr-title">Catan Wrapped <span id="wr-year"></span></h1>
+    <nav class="wr-view" id="wr-view" aria-label="View"></nav>
+    <nav class="wr-pick" id="wr-pick" aria-label="Whose Wrapped"></nav>
+  </header>
+  <main id="wr-page" tabindex="-1">
+    <p class="wr-empty">Loading…</p>
+  </main>
+  <p class="wr-sr" id="wr-status" aria-live="polite"></p>
+  <script src="data/wrapped.js"></script>
+  <script src="wrapped-cards.js"></script>
+  <script src="wrapped.js"></script>
+</body>
+</html>
