@@ -5,15 +5,26 @@ html, body { margin: 0; background: #0d0c0b; color: var(--ink); font-family: Int
 
 .wr-skip { position: absolute; left: -9999px; }
 .wr-skip:focus { left: 16px; top: 8px; z-index: 10; padding: 6px 10px; border-radius: 8px; background: var(--ink); color: #161514; }
-.wr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.wr-sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .wr-top { max-width: 1180px; margin: 0 auto; padding: 14px 16px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
 .wr-home { font-size: 13px; color: var(--dim); text-decoration: none; }
 .wr-home:hover { color: var(--ink); }
 .wr-title { margin: 0; font-family: Newsreader, Georgia, serif; font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
-.wr-title span { color: var(--gold); }
+#wr-year { color: var(--gold); }
 .wr-view { margin-left: auto; display: flex; gap: 6px; }
 .wr-pick { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
+/* The phone's player picker, hidden until 560px: a chip showing the current reel, with a native select laid over it
+   unseen, so the chip is only as wide as the name on it and a tap opens the phone's own list. The select's 16px type
+   keeps iOS from zooming in when it opens. */
+.wr-sel { display: none; position: relative; align-items: center; gap: 6px; height: 30px; padding: 0 24px 0 10px; box-sizing: border-box;
+  border: 1.5px solid var(--ink); border-radius: 15px; background: var(--ink); color: #161514; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.wr-sel i { width: 10px; height: 11px; flex: none; background: var(--c);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.wr-sel::after { content: ""; position: absolute; right: 10px; top: 50%; width: 5px; height: 5px; margin-top: -4px; pointer-events: none;
+  border: solid #161514; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.wr-sel select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; font-size: 16px; cursor: pointer; }
+.wr-sel:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 .wr-chip { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px; box-sizing: border-box;
   border: 1.5px solid var(--line); border-radius: 17px; color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 700; }
@@ -54,9 +65,20 @@ html, body { margin: 0; background: #0d0c0b; color: var(--ink); font-family: Int
 
 .wr-empty { padding: 64px 16px; text-align: center; font-family: Newsreader, Georgia, serif; font-size: 22px; color: var(--dim); }
 
+/* A phone: the header is one row (back arrow, title, player picker, Story/All), so the story card gets the height.
+   .wr-long words are hidden from the eye but still read out ("Catan Night", "Catan Wrapped", "All cards"). */
 @media (max-width: 560px) {
-  .wr-top { padding: 10px 12px 10px; gap: 8px 12px; }
-  .wr-title { font-size: 20px; }
+  .wr-top { flex-wrap: nowrap; padding: 8px; gap: 6px; }
+  .wr-home { flex: none; padding: 4px 2px; font-size: 18px; line-height: 1; }
+  .wr-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .wr-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; }
+  .wr-pick { flex: none; order: 3; }
+  .wr-pick .wr-chip { display: none; }
+  .wr-sel { display: inline-flex; }
+  .wr-view { flex: none; order: 4; margin-left: 0; gap: 4px; }
   .wr-chip { height: 30px; padding: 0 10px; font-size: 12px; }
   .wr-hint { display: none; }
+  .wr-story { padding: 0 8px 8px; }
+  .wr-progress { margin-bottom: 6px; }
+  .wr-grid { gap: 16px; padding: 4px 8px 24px; }
 }

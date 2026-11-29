@@ -85,11 +85,29 @@
     return { tpl: TPL.reel, scope: { v }, n: v.segs.length, label: D.players[id].name };
   }
 
+  // On a phone the chip row is swapped for one select (wrapped.css), so the header stays one row. It is built once
+  // and kept, so it keeps focus when choosing a player redraws the page.
+  const pick = document.getElementById("wr-pick");
+  const sel = document.createElement("label");
+  sel.className = "wr-sel";
+  sel.innerHTML = '<i aria-hidden="true"></i><span aria-hidden="true"></span><select aria-label="Whose Wrapped"></select>';
+  const select = sel.querySelector("select");
+  const selName = sel.querySelector("span");
+  select.addEventListener("change", () => { location.hash = "#" + select.value + (at && at.all ? "/all" : ""); });
+  pick.appendChild(sel);
+
   function chips(cur, all) {
-    const pick = document.getElementById("wr-pick");
-    pick.textContent = "";
+    for (const old of pick.querySelectorAll(".wr-chip")) old.remove();
     const list = order.map((id) => ({ key: D.players[id].name.toLowerCase(), name: D.players[id].name, c: D.players[id].pc }))
       .concat([{ key: "table", name: "The table", c: "#e3b23c" }]);
+    if (select.options.length !== list.length) {
+      select.textContent = "";
+      for (const p of list) select.add(new Option(p.name, p.key));
+    }
+    select.value = cur;
+    const now = list.find((p) => p.key === cur) || list[0];
+    sel.style.setProperty("--c", now.c);
+    selName.textContent = now.name;
     for (const p of list) {
       const a = document.createElement("a");
       a.className = "wr-chip";
@@ -102,11 +120,11 @@
     }
     const view = document.getElementById("wr-view");
     view.textContent = "";
-    for (const [isAll, name] of [[false, "Story"], [true, "All cards"]]) {
+    for (const [isAll, name] of [[false, "Story"], [true, 'All<span class="wr-long"> cards</span>']]) {
       const a = document.createElement("a");
       a.className = "wr-chip wr-chip-view";
       a.href = "#" + cur + (isAll ? "/all" : "");
-      a.textContent = name;
+      a.innerHTML = name;
       if (isAll === all) a.setAttribute("aria-current", "page");
       view.appendChild(a);
     }
@@ -177,11 +195,20 @@
   }
 
   // Scale cards to the screen: story fits one card in the window; All cards only shrinks them on a phone.
+  // On a phone (the 560px layout in wrapped.css) the story reserves only what is really around the card, measured:
+  // the progress bar and the bottom padding. The side gutter is 8px a side there, 12px elsewhere.
+  const phone = matchMedia("(max-width: 560px)");
   function fit() {
     if (!at) return;
     const top = document.querySelector(".wr-top").offsetHeight;
-    const s = at.all ? Math.min(1, (innerWidth - 24) / 360)
-      : Math.max(0.45, Math.min(1.25, (innerWidth - 24) / 360, (innerHeight - top - 70) / 640));
+    const gutter = phone.matches ? 16 : 24;
+    let around = 70;
+    if (phone.matches && !at.all) {
+      const story = page.querySelector(".wr-story");
+      around = story.offsetHeight - el.stage.offsetHeight + 4;  // + a little air under the card
+    }
+    const s = at.all ? Math.min(1, (innerWidth - gutter) / 360)
+      : Math.max(0.45, Math.min(1.25, (innerWidth - gutter) / 360, (innerHeight - top - around) / 640));
     document.documentElement.style.setProperty("--s", s.toFixed(3));
   }
 
