@@ -197,6 +197,24 @@ The reels are made outside this repo, in `../wrapped-2025/`, because writing the
 
 `site/wrapped.js` draws the cards and moves between them. `build.py` writes every year's data to `dist/data/wrapped.js`, and the page shows the latest year. With no `data/wrapped/` folder, the page says Wrapped isn't out yet.
 
+## Phone widget
+
+An iPhone widget shows the leaderboard and the latest game: its label, recap headline and finishing order. It is a script for [Scriptable](https://scriptable.app), a free app, so nobody needs a developer account or the App Store. It works on the home screen in the small, medium and large sizes, and on the lock screen.
+
+To add it to a phone:
+
+1. Install Scriptable from the App Store.
+2. Send `widget/catan-night.js` to the phone (AirDrop or iMessage) and save it to Files > iCloud Drive > Scriptable. Or, in Scriptable, tap +, paste the file's contents and name the script `catan-night`.
+3. Long-press the home screen, tap Edit > Add Widget, choose Scriptable, and pick a size.
+4. Long-press the new widget, tap Edit Widget, set Script to `catan-night`, and type your initials (say `JD`) in Parameter. Your row is then highlighted, and kept on the medium widget even when you're outside the top 5.
+
+Tapping the widget opens the site; on the medium and large sizes, tapping the latest game opens its page. Running the script inside Scriptable shows a preview.
+
+- The build writes `dist/data/widget.json` (`scripts/widget.py`), about 2 KB: the leaderboard as the home page ranks it, the latest game, and the site's light and dark colors, read from `site/styles.css`. The widget can't load `stats.json`, which is about 10 MB.
+- The script loads that file from the live site, so a new game shows up after the deploy, once iOS refreshes the widget. iOS decides when; usually within the hour. Offline, it shows the last data it loaded and says so.
+- The site's address is `SITE` at the top of the script.
+- Phones don't update the script by themselves. After changing `widget/catan-night.js`, send the new file around. If a change to `widget.json` would confuse old copies, raise `SCHEMA` in both files: old scripts then ask for the new one instead of showing something wrong.
+
 ## Project layout
 
 ```
@@ -206,6 +224,8 @@ scripts/fetch_twosheep.py   (local only, not in the repo) pulls game summaries a
 scripts/twosheep_replay.py  (local only, not in the repo) replays each game into raw/twosheep/replay_stats/
 scripts/import_twosheep.py  turns them into games.json and replays.json entries
 scripts/history.py          the History tab's data (run by build.py)
+scripts/widget.py           the phone widget's data, dist/data/widget.json (run by build.py)
+widget/          catan-night.js, the iPhone widget (a Scriptable script, not part of the site)
 data/wrapped/    each year's Catan Wrapped reels (written by ../wrapped-2025/port_to_site.py)
 tests/           unittest suite and synthetic fixtures
 site/            index.html, styles.css, app.js, charts.js (no build step, no dependencies)

@@ -26,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import insights  # noqa: E402  (model-based and group stats)
 import recaps  # noqa: E402  (written game recaps, stored in data/recaps.json)
 import story  # noqa: E402  (per-game turning points and notes)
+import widget  # noqa: E402  (the phone widget's small data file)
 
 # Analysis modules that read the per-action logs. Each has KEY, and compute_all(games, replays, events, ctx)
 # for a result stored once at stats.json[KEY] (all games), and may have compute_view(games, replays,
@@ -870,6 +871,16 @@ def add_recaps(stats, data_dir, write):
         print(f"recaps: {len(stats['recaps'])} of {len(facts)} games have one" + (f", {left} without" if left else ""))
 
 
+def add_widget(stats, out_dir, site_dir=SITE):
+    """Write data/widget.json for the phone widget (widget/catan-night.js): a few KB, see scripts/widget.py."""
+    names = {p["id"]: p["name"] for p in stats["views"]["all"]["players"]}
+    name_of = lambda pid: "Guest" if is_guest(pid) else names.get(pid, str(pid))
+    doc = widget.data(stats, (site_dir / "styles.css").read_text(encoding="utf-8"), name_of)
+    (out_dir / "data" / "widget.json").write_text(
+        json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    return doc
+
+
 HISTORY_SCRIPT = Path(__file__).resolve().parent / "history.py"
 
 
@@ -958,6 +969,7 @@ def build(check_only=False, data_dir=DATA, out_dir=DIST, write_recaps=False):
     (out_dir / "data" / "stats.js").write_text(
         "window.CATAN_STATS = " + json.dumps(stats, separators=(",", ":")) + ";\n", encoding="utf-8")
     (out_dir / ".nojekyll").write_text("")
+    add_widget(stats, out_dir)
     add_history(data_dir, out_dir)
     add_wrapped(data_dir, out_dir)
     print(f"built {out_dir.name}/ from {n} games")
