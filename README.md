@@ -104,7 +104,7 @@ Only `id`, `date`, `winner`, and each player's `player` and `vp` are required. T
 |---|---|
 | `id` | Unique game id. Date plus a letter works well. |
 | `date` | `YYYY-MM-DD`. Games are ordered by date, then id, for the running totals, so letter same-day games in the order they were played. |
-| `twosheep_id` | The replay id from `twosheep.io/replay/<id>`. Set by the importer; the game page links to the replay. |
+| `twosheep_id` | The replay id from `old.twosheep.io/replay/<id>`. Set by the importer; the game page links to the replay. |
 | `settings.expansion` | `"seafarers"` or `"base"`. Drives the game type filter. Add new types to `EXPANSIONS` in `scripts/build.py`. |
 | `settings.scenario` | For Seafarers: `"new_shores"`, `"four_islands"`, `"through_the_desert"`, `"fog_islands"`, `"six_islands"` or `"new_world"`. Leave `null` if you don't remember; the game still counts under Seafarers. Add scenarios to `SCENARIOS` in `scripts/build.py`. |
 | `settings.vp_to_win` | Target VP, which varies by scenario. TwoSheep leaves the default of 10 out of its summaries, so the importer fills 10 then. When missing, the winner's VP is used instead. |
@@ -215,3 +215,5 @@ site/            index.html, styles.css, app.js, charts.js (no build step, no de
 ## About the data source
 
 All games are played on [TwoSheep.io](https://twosheep.io). The developer (Odd Stone Studios) gave permission on 2026-10-11 to collect this data and asked for a link back to twosheep.io, which the site footer and How it works page carry. Keep that message somewhere safe, since TwoSheep's terms require written permission for compiling data from the service. Only include friends who are happy to appear on a public page.
+
+Since late 2026, twosheep.io serves TwoSheep's new version, which runs on a separate Firebase project with its own accounts. Our games are on the classic site, now at [old.twosheep.io](https://old.twosheep.io), whose project (`twosheep-b6b02`) is the one the fetch reads, so replay links point there. Games played on the new twosheep.io are not picked up.

@@ -879,7 +879,7 @@
         ${hasVB ? `<p class="note">Columns are victory points from each source, so cities count 2 each and the row adds up to the total.</p>` : ""}
         ${g.n_bots ? `<p class="note">The bot isn't listed, but it counts as a seat: it is in the number of players behind expected wins and as an opponent in beat rate.</p>` : ""}
         ${g.n_guests ? `<p class="note">Guests are players outside the group. They count as seats and opponents but aren't ranked or listed.</p>` : ""}
-        ${g.twosheep_id ? `<p class="note"><a href="https://twosheep.io/replay/${encodeURIComponent(g.twosheep_id)}">Watch the replay on TwoSheep.io</a></p>` : ""}
+        ${g.twosheep_id ? `<p class="note"><a href="https://old.twosheep.io/replay/${encodeURIComponent(g.twosheep_id)}">Watch the replay on TwoSheep.io</a></p>` : ""}
       </section>
 
       ${closenessTile(g)}
