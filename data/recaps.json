@@ -660,6 +660,12 @@
    "headline": "ND Rides Hot Dice Past Weakest Opening",
    "recap": "ND reached 14 on turn 57 by taking Largest Army and revealing a hidden VP card, finishing 3 ahead of DH. The game turned on turns 17 and 18: DH took the lead 4 to 3, and ND answered on the very next roll with a settlement and an island bonus, a 3 VP swing that made it 6 to 4. The dice did much of the rest. ND turned the weakest opening at 19 dots into the hottest dice at the table, 9 cards over expected, while DH's best opening at 22 dots ran into the coldest dice and 9 cards blocked by the robber. ND led for 61% of the game and added Longest Road on turn 42, yet DH still looked like the bigger threat going into the final turn.",
    "model": "claude-opus-5-5"
+  },
+  "2026-12-04-c": {
+   "hash": "5466c00f53c3c651",
+   "headline": "DH Leads Wire to Wire in Four Islands Rout",
+   "recap": "DH won Four Islands 14 to 8 over ND after taking the first lead on turn 11 and never giving it back. DH had the weakest opening at the table at 18 dots, but the dice ran 13 cards hot, enough to absorb 10 stolen cards and still build 4 cities. JD took Longest Road on turn 64, and DH took it from JD on turn 65. That was the play of the game and a 2 VP swing, and a settlement plus an island bonus on turn 68 closed it out. ND had the best opening at 20 dots and discarded 10 cards to 7s, while DH discarded none.",
+   "model": "claude-opus-5-5"
   }
  }
 }
