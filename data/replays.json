@@ -2503,6 +2503,27 @@
           "jd": [0, 0, 2, 2, 2, 2, 3, 5, 5, 5, 5, 6, 7, 7, 8, 8, 10, 13, 14, 15, 16, 17, 17, 17, 18, 19, 19, 20, 21, 21, 23, 23, 24, 25, 26, 26, 26, 26, 28, 29, 29, 31, 33, 34, 36, 37, 37, 39, 45, 45, 47, 47, 47, 49, 55, 57, 59, 61, 63, 65, 65, 65, 65, 67, 69, 71, 73, 75]
         }
       }
+    },
+    "2026-12-04-b": {
+      "twosheep_id": "-P83ydEvM7FxAAJjKixW",
+      "players": {
+        "jd": {"resources_from_dice": 59, "production": {"wood": 0, "brick": 23, "sheep": 8, "wheat": 13, "ore": 15}, "gold_from_dice": 0, "expected_from_dice": 56.833, "blocked_by_robber": 4, "opening_dots": 20, "rolls": 19, "sevens_rolled": 4, "robber_moves": 4, "steals": 4, "stolen_from": 5, "discards": 3, "cards_discarded": 12, "monopoly_cards": 1, "monopoly_lost": 0, "trades": 3, "trade_cards_given": 3, "trade_cards_received": 5, "bank_trades": 4, "bank_cards_given": 14, "bank_cards_received": 4, "built": {"settlement": 2, "city": 3, "road": 4, "ship": 0}, "dev_cards_played": {"knight": 0, "victory_point": 0, "monopoly": 1, "road_building": 0, "year_of_plenty": 0}, "longest_road_length": 3, "max_hand": 15, "fog_discovered": 0, "steals_by_victim": {"dh": 1, "nd": 3}, "trade_partners": {"dh": 3}},
+        "dh": {"resources_from_dice": 62, "production": {"wood": 18, "brick": 18, "sheep": 11, "wheat": 4, "ore": 9}, "gold_from_dice": 2, "expected_from_dice": 69.056, "blocked_by_robber": 9, "opening_dots": 22, "rolls": 19, "sevens_rolled": 2, "robber_moves": 3, "steals": 3, "stolen_from": 2, "discards": 2, "cards_discarded": 8, "monopoly_cards": 0, "monopoly_lost": 0, "trades": 6, "trade_cards_given": 14, "trade_cards_received": 8, "bank_trades": 1, "bank_cards_given": 4, "bank_cards_received": 1, "built": {"settlement": 4, "city": 2, "road": 6, "ship": 1}, "dev_cards_played": {"knight": 1, "victory_point": 0, "monopoly": 0, "road_building": 0, "year_of_plenty": 0}, "longest_road_length": 4, "max_hand": 11, "fog_discovered": 0, "steals_by_victim": {"jd": 1, "nd": 2}, "trade_partners": {"jd": 3, "nd": 3}},
+        "nd": {"resources_from_dice": 59, "production": {"wood": 5, "brick": 12, "sheep": 27, "wheat": 10, "ore": 1}, "gold_from_dice": 4, "expected_from_dice": 50.222, "blocked_by_robber": 3, "opening_dots": 19, "rolls": 19, "sevens_rolled": 3, "robber_moves": 5, "steals": 5, "stolen_from": 5, "discards": 1, "cards_discarded": 4, "monopoly_cards": 0, "monopoly_lost": 1, "trades": 3, "trade_cards_given": 5, "trade_cards_received": 9, "bank_trades": 9, "bank_cards_given": 18, "bank_cards_received": 9, "built": {"settlement": 4, "city": 1, "road": 5, "ship": 3}, "dev_cards_played": {"knight": 3, "victory_point": 0, "monopoly": 0, "road_building": 0, "year_of_plenty": 0}, "longest_road_length": 7, "max_hand": 12, "fog_discovered": 0, "steals_by_victim": {"jd": 4, "dh": 1}, "trade_partners": {"dh": 3}}
+      },
+      "timeline": {
+        "turn": [0, 1, 2, 3, 5, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 26, 27, 28, 29, 33, 34, 35, 36, 37, 39, 40, 41, 42, 44, 45, 47, 48, 49, 50, 51, 52, 53, 54, 57],
+        "vp": {
+          "jd": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 6, 6, 6, 7, 7, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 9, 9, 9, 9],
+          "dh": [2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 6, 6, 6, 6, 6, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 11, 11, 11],
+          "nd": [2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 12, 14]
+        },
+        "cards_from_dice": {
+          "jd": [0, 0, 0, 1, 1, 3, 3, 4, 6, 7, 8, 10, 12, 13, 13, 13, 14, 16, 16, 16, 16, 17, 17, 20, 21, 23, 26, 28, 29, 31, 31, 33, 35, 37, 39, 43, 45, 47, 51, 53, 57, 59, 59, 59, 59],
+          "dh": [0, 2, 3, 3, 5, 6, 8, 8, 9, 9, 10, 11, 12, 12, 14, 14, 14, 16, 17, 18, 19, 19, 22, 23, 24, 26, 27, 29, 31, 33, 36, 38, 38, 41, 44, 45, 47, 49, 50, 53, 54, 56, 58, 62, 62],
+          "nd": [0, 1, 1, 3, 4, 4, 5, 7, 7, 9, 9, 9, 9, 11, 12, 12, 14, 14, 15, 16, 17, 19, 20, 22, 24, 24, 26, 26, 26, 29, 30, 33, 34, 35, 36, 39, 42, 45, 48, 50, 53, 56, 56, 58, 59]
+        }
+      }
     }
   }
 }

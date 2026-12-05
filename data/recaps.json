@@ -654,6 +654,12 @@
    "headline": "DH Reclaims Longest Road to Close Out Desert Win",
    "recap": "DH reached 14 VP on turn 76 by taking Longest Road back from ND and turning over a hidden VP card, finishing 4 ahead of JD in Through the Desert. DH took the first lead on turn 7 and held the sole lead for 92% of the game, helped by the hottest dice at the table: 96 cards against 81 expected. The other two hit back with the robber, taking 12 cards from DH, more than from anyone else. Both bonuses changed hands late, with ND taking Longest Road on turn 53 and JD taking Largest Army from DH on turn 68. JD still looked like the bigger threat going into the final turn, which was a generous read of a game that ranks 94th of 109 for closeness.",
    "model": "claude-opus-5-5"
+  },
+  "2026-12-04-b": {
+   "hash": "e969d3aee8931adb",
+   "headline": "ND Rides Hot Dice Past Weakest Opening",
+   "recap": "ND reached 14 on turn 57 by taking Largest Army and revealing a hidden VP card, finishing 3 ahead of DH. The game turned on turns 17 and 18: DH took the lead 4 to 3, and ND answered on the very next roll with a settlement and an island bonus, a 3 VP swing that made it 6 to 4. The dice did much of the rest. ND turned the weakest opening at 19 dots into the hottest dice at the table, 9 cards over expected, while DH's best opening at 22 dots ran into the coldest dice and 9 cards blocked by the robber. ND led for 61% of the game and added Longest Road on turn 42, yet DH still looked like the bigger threat going into the final turn.",
+   "model": "claude-opus-5-5"
   }
  }
 }
