@@ -648,6 +648,12 @@
    "headline": "JD Rallies From 6 Behind, Wins on Final Turn",
    "recap": "JD won it on the final turn with a settlement, after spending just 1% of the game in sole lead. MS was in front for most of the night, holding the sole lead for 48% of the game, and on turn 55 sat within 3 of winning with JD 6 VP behind. The climb back started on turn 82, when JD added a settlement and an island bonus for a 3 VP swing. JD had the hottest dice at the table at +10 cards, which helped cover the 15 cards JD discarded to sevens. It finished with MS, DH and LD all stuck on 12 in a three-way tie for second, MS still holding Largest Army.",
    "model": "claude-opus-5-5"
+  },
+  "2026-12-04-a": {
+   "hash": "a5bea769b2216798",
+   "headline": "DH Reclaims Longest Road to Close Out Desert Win",
+   "recap": "DH reached 14 VP on turn 76 by taking Longest Road back from ND and turning over a hidden VP card, finishing 4 ahead of JD in Through the Desert. DH took the first lead on turn 7 and held the sole lead for 92% of the game, helped by the hottest dice at the table: 96 cards against 81 expected. The other two hit back with the robber, taking 12 cards from DH, more than from anyone else. Both bonuses changed hands late, with ND taking Longest Road on turn 53 and JD taking Largest Army from DH on turn 68. JD still looked like the bigger threat going into the final turn, which was a generous read of a game that ranks 94th of 109 for closeness.",
+   "model": "claude-opus-5-5"
   }
  }
 }
