@@ -1956,7 +1956,7 @@
           }
         },
         {
-          "player": "guest-1",
+          "player": "ld",
           "seat": 3,
           "game_color": "green",
           "vp": 9,
@@ -2079,7 +2079,7 @@
           }
         },
         {
-          "player": "guest-1",
+          "player": "ld",
           "seat": 3,
           "game_color": "green",
           "vp": 5,
@@ -2133,7 +2133,7 @@
       "n_seats": 3,
       "turns": 95,
       "duration_seconds": null,
-      "winner": "guest-1",
+      "winner": "ld",
       "players": [
         {
           "player": "nd",
@@ -2158,7 +2158,7 @@
           }
         },
         {
-          "player": "guest-1",
+          "player": "ld",
           "seat": 2,
           "game_color": "white",
           "vp": 14,
@@ -2259,7 +2259,7 @@
           }
         },
         {
-          "player": "guest-1",
+          "player": "ld",
           "seat": 2,
           "game_color": "blue",
           "vp": 8,
@@ -12858,7 +12858,7 @@
           }
         },
         {
-          "player": "guest-1",
+          "player": "ld",
           "seat": 4,
           "game_color": "blue",
           "vp": 6,

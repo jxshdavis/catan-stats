@@ -104,21 +104,21 @@
    "model": "claude-opus-5-5"
   },
   "2025-03-28-a": {
-   "hash": "fc6c8c4f12f7f3b5",
+   "hash": "a9ab63374f2def1b",
    "headline": "MS Takes Back Longest Road, and the Game",
-   "recap": "MS won it on the final turn, taking Longest Road back from JD and then adding a settlement with an island bonus to finish on 15 VP. JD had taken the road and the lead from MS on turn 54. The lead changed 6 times, every player held it at some point, and the game ranks as the 2nd closest of the group's 101. MS won from the weakest opening at the table, 15 dots, with dice that paid out 62 cards against 40 expected. The guest looked like the biggest threat going into the last turn but finished tied for third after discarding 13 cards to 7s.",
+   "recap": "MS won it on the final turn. MS took Longest Road back from JD to go up 12 to 11, then finished with a settlement and an island bonus. The road had been the game's tug of war: MS took it on turn 37, JD took it away on turn 54 for a 10 to 9 lead, and MS got the last word. MS started from the weakest opening at the table at 15 dots but collected 62 cards from dice against 40 expected, and JD's dice ran even hotter on the way to second. LD looked like the most dangerous player going into that last turn despite discarding 13 cards to 7s, and finished tied for third with ND, who had spent longer in sole lead than anyone.",
    "model": "claude-opus-5-5"
   },
   "2025-03-29-a": {
-   "hash": "4186ecffcd78abfe",
-   "headline": "Hot Dice Carry MS From Weakest Opening to Win",
-   "recap": "MS closed it out on turn 70 with a settlement and an island bonus, finishing on 14 and 4 VP clear of JD. MS started from the weakest opening at the table at 18 dots and trailed by as much as 4, but had the hottest dice, 76 cards against 62 expected. MS went ahead 8 to 7 on turn 55, then took Longest Road from a guest on turn 64. JD had the best opening at 21 dots and still came second, held back by the coldest dice and 17 cards blocked by the robber. The odd part was a guest, who spent 47% of the game alone in front, longer than anyone, and finished third on 5 VP without building a single city.",
+   "hash": "b7b039bb73f81d62",
+   "headline": "Hot dice carry MS past LD's long lead",
+   "recap": "MS won Four Islands on turn 70 with a settlement and an island bonus, finishing on 14 and 4 clear of JD. MS started from the weakest opening at the table, 18 dots, and was carried by the hottest dice: 76 cards against 62 expected. JD had it the other way round, with the best opening at 21 dots, the coldest dice and 17 cards blocked by the robber. LD spent 47% of the game in sole lead and held Longest Road from turn 27, until MS went ahead 8 to 7 on turn 55 and took the road away on turn 64. LD led for longer than anyone and finished third on 5 without building a single city.",
    "model": "claude-opus-5-5"
   },
   "2025-03-30-a": {
-   "hash": "c5a2b4c2758490c5",
-   "headline": "From turn 11 onward, nobody passes a guest",
-   "recap": "On turn 95, a guest closed out a 14 to 10 win over ND with a settlement and a hidden VP card. They took the first lead on turn 11, and from then on neither ND nor JD ever led on their own. The only thing that changed hands was Longest Road, which ND took on turn 52, lost to a guest on turn 62 and won back on turn 85. The robber cost a guest 16 blocked cards and 11 stolen ones, and they took exactly 11 back, the most at the table. JD had the best opening at 23 dots, then got the coldest dice, discarded 9 cards to 7s and finished third without building a city.",
+   "hash": "63063f555895ffd5",
+   "headline": "LD takes lead on turn 11 and keeps it",
+   "recap": "LD won 14 to 10 after taking the first lead on turn 11. Nobody else led outright for the rest of the game, and LD closed it out on turn 95 with a settlement and a hidden VP card. The only real fight was over Longest Road: ND took it on turn 52, lost it to LD on turn 62 and took it back on turn 85, and LD won without it anyway. LD also worked the robber hardest, stealing 11 cards while having 16 of their own cards blocked by it. JD started with the best opening at 23 dots, then had the coldest dice at the table, discarded 9 cards to 7s and finished without a single city.",
    "model": "claude-opus-5-5"
   },
   "2025-03-30-b": {
@@ -668,9 +668,9 @@
    "model": "claude-opus-5-5"
   },
   "2026-12-06-a": {
-   "hash": "36ac8b4159ebd702",
-   "headline": "MS Rolls Hot and Runs Away With Game 112",
-   "recap": "MS won with 14 VP, 6 clear of ND, and finished on turn 44 by taking Longest Road from a guest and adding a settlement with an island bonus. The same move had already won the game on turn 26, when a settlement and an island bonus put MS ahead of AT 7 to 6 for a 3 VP swing, and no one else took the lead after that. The dice did most of the work: MS collected 61 cards against 38 expected, which made the 6 cards the table stole from MS look like a rounding error. Even so, JD still looked like the bigger threat going into the last turn, and finished on 7, tied with AT and DH for third.",
+   "hash": "f36067d488912072",
+   "headline": "MS Rides Hot Dice to Island-Hopping Blowout",
+   "recap": "MS reached 14 on turn 44 with a settlement, an island bonus and Longest Road taken from LD, winning by 6 over ND. The game really swung on turn 26. A settlement and island bonus there was worth a 3 VP swing and took the lead back from AT, who had gone ahead 6 to 4 on turn 21, and nobody took it from MS after that. MS was also the most robbed player at the table, losing 6 cards, which hardly mattered with the dice paying out 61 cards against 38 expected. Going into the final turn, JD looked like the biggest threat on what the table could see, and finished tied with AT and DH for third on 7.",
    "model": "claude-opus-5-5"
   }
  }

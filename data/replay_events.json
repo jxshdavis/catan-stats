@@ -6603,7 +6603,7 @@
     "2025-03-28-a": {
       "twosheep_id": "-OMU_i2J2L32k_u73__t",
       "decoder_version": 4,
-      "seats": ["ms","jd","guest-1","nd"],
+      "seats": ["ms","jd","ld","nd"],
       "dev_deck": {"knight":14,"victory_point":5,"monopoly":2,"road_building":2,"year_of_plenty":2},
       "states": [
         {"action_index":16,"roll_index":0,"kind":"roll","actor":1,"vp":[2,2,2,2],"vp_cards_held":[0,0,0,0],"hand":[2,4,4,3],"hand_cards":[[1,0,0,1,0],[1,1,0,2,0],[1,1,1,0,1],[0,0,2,1,0]],"pips_gross":[[0,0,1,1,0,0,1,0,1,0,0],[0,0,2,1,0,0,1,0,1,1,0],[1,0,0,1,1,0,0,2,1,0,0],[0,0,1,1,1,0,1,0,0,0,1]],"pips_blocked":[[0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0]],"spent":{"dev":[0,0,0,0],"city":[0,0,0,0],"settlement":[0,0,0,0],"road":[0,0,0,0],"ship":[0,0,0,0]},"trade_given":[0,0,0,0],"trade_received":[0,0,0,0],"bank_given":[0,0,0,0],"bank_received":[0,0,0,0],"steals":[0,0,0,0],"stolen_from":[0,0,0,0],"blocked_by":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],"monopoly_lost_to":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],"discarded":[0,0,0,0],"picked":[0,0,0,0],"longest_road":null,"largest_army":null,"road_length":[1,1,1,1],"reach":[40,54,58,45],"res_pips":[[8,4,0,3,0,0],[3,6,0,6,5,0],[7,4,1,4,5,0],[8,0,6,4,0,0]],"ports":[[0],[],[],[]],"reach_gold":[15,0,0,0],"reach_island":[2,0,0,0],"reach_port":[1,2,5,2]},
@@ -6905,7 +6905,7 @@
     "2025-03-29-a": {
       "twosheep_id": "-OMZqpRqtwCsoYQjK8H1",
       "decoder_version": 4,
-      "seats": ["ms","jd","guest-1"],
+      "seats": ["ms","jd","ld"],
       "dev_deck": {"knight":14,"victory_point":5,"monopoly":2,"road_building":2,"year_of_plenty":2},
       "states": [
         {"action_index":12,"roll_index":0,"kind":"roll","actor":1,"vp":[2,2,2],"vp_cards_held":[0,0,0],"hand":[3,3,5],"hand_cards":[[1,0,0,1,1],[0,0,0,1,2],[0,1,2,2,0]],"pips_gross":[[0,1,0,2,0,0,1,0,0,1,1],[0,1,0,2,1,0,0,0,2,0,0],[1,1,1,0,1,0,0,2,0,0,0]],"pips_blocked":[[0,0,0,0,0,0,0,0,0,0,1],[0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0]],"spent":{"dev":[0,0,0],"city":[0,0,0],"settlement":[0,0,0],"road":[0,0,0],"ship":[0,0,0]},"trade_given":[0,0,0],"trade_received":[0,0,0],"bank_given":[0,0,0],"bank_received":[0,0,0],"steals":[0,0,0],"stolen_from":[0,0,0],"blocked_by":[[0,0,0],[0,0,0],[0,0,0]],"monopoly_lost_to":[[0,0,0],[0,0,0],[0,0,0]],"discarded":[0,0,0],"picked":[0,0,0],"longest_road":null,"largest_army":null,"road_length":[1,1,1],"reach":[75,29,40],"res_pips":[[4,2,5,2,4,0],[0,8,0,2,11,0],[4,5,4,6,0,0]],"ports":[[],[],[]],"reach_gold":[0,0,0],"reach_island":[0,0,0],"reach_port":[3,3,2]},
@@ -7237,7 +7237,7 @@
     "2025-03-30-a": {
       "twosheep_id": "-OMc9gwlC-p8W-_ZKzPm",
       "decoder_version": 4,
-      "seats": ["nd","guest-1","jd"],
+      "seats": ["nd","ld","jd"],
       "dev_deck": {"knight":14,"victory_point":5,"monopoly":2,"road_building":2,"year_of_plenty":2},
       "states": [
         {"action_index":12,"roll_index":0,"kind":"roll","actor":1,"vp":[2,2,2],"vp_cards_held":[0,0,0],"hand":[2,2,3],"hand_cards":[[0,1,0,1,0],[0,0,0,1,1],[0,0,1,1,1]],"pips_gross":[[1,0,0,1,1,0,0,1,0,1,0],[0,0,0,1,1,0,1,0,1,1,0],[0,0,1,1,1,0,1,0,2,0,0]],"pips_blocked":[[0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0]],"spent":{"dev":[0,0,0],"city":[0,0,0],"settlement":[0,0,0],"road":[0,0,0],"ship":[0,0,0]},"trade_given":[0,0,0],"trade_received":[0,0,0],"bank_given":[0,0,0],"bank_received":[0,0,0],"steals":[0,0,0],"stolen_from":[0,0,0],"blocked_by":[[0,0,0],[0,0,0],[0,0,0]],"monopoly_lost_to":[[0,0,0],[0,0,0],[0,0,0]],"discarded":[0,0,0],"picked":[0,0,0],"longest_road":null,"largest_army":null,"road_length":[1,1,1],"reach":[52,67,52],"res_pips":[[13,2,0,1,0,0],[4,5,3,5,2,0],[0,0,9,11,3,0]],"ports":[[1],[],[]],"reach_gold":[0,0,0],"reach_island":[0,0,0],"reach_port":[2,2,2]},
@@ -7651,7 +7651,7 @@
     "2025-03-30-b": {
       "twosheep_id": "-OMcJtJxbGrVeZ6PruZB",
       "decoder_version": 4,
-      "seats": ["jd","guest-1","nd"],
+      "seats": ["jd","ld","nd"],
       "dev_deck": {"knight":14,"victory_point":5,"monopoly":2,"road_building":2,"year_of_plenty":2},
       "states": [
         {"action_index":12,"roll_index":0,"kind":"roll","actor":1,"vp":[2,2,2],"vp_cards_held":[0,0,0],"hand":[4,3,4],"hand_cards":[[2,0,1,0,1],[1,0,2,0,0],[2,0,2,0,0]],"pips_gross":[[1,0,2,0,1,0,1,1,0,0,0],[0,0,0,1,1,0,1,1,1,0,0],[0,0,1,0,1,0,1,1,2,0,0]],"pips_blocked":[[0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0]],"spent":{"dev":[0,0,0],"city":[0,0,0],"settlement":[0,0,0],"road":[0,0,0],"ship":[0,0,0]},"trade_given":[0,0,0],"trade_received":[0,0,0],"bank_given":[0,0,0],"bank_received":[0,0,0],"steals":[0,0,0],"stolen_from":[0,0,0],"blocked_by":[[0,0,0],[0,0,0],[0,0,0]],"monopoly_lost_to":[[0,0,0],[0,0,0],[0,0,0]],"discarded":[0,0,0],"picked":[0,0,0],"longest_road":null,"largest_army":null,"road_length":[1,1,1],"reach":[50,43,38],"res_pips":[[5,8,3,4,1,0],[4,3,10,4,0,0],[10,3,10,0,0,0]],"ports":[[],[2],[]],"reach_gold":[0,0,0],"reach_island":[0,0,0],"reach_port":[3,2,2]},
@@ -40833,7 +40833,7 @@
     "2026-12-06-a": {
       "twosheep_id": "-P8Bb86ZNn5k7SuPIHn-",
       "decoder_version": 4,
-      "seats": ["jd","ms","a","guest-1","dh","nd"],
+      "seats": ["jd","ms","a","ld","dh","nd"],
       "dev_deck": {"knight":20,"victory_point":5,"monopoly":3,"road_building":3,"year_of_plenty":3},
       "states": [
         {"action_index":24,"roll_index":0,"kind":"roll","actor":1,"vp":[2,2,2,2,2,2],"vp_cards_held":[0,0,0,0,0,0],"hand":[5,4,4,3,3,3],"hand_cards":[[0,1,3,1,0],[2,0,1,1,0],[2,0,2,0,0],[0,1,0,0,2],[1,1,1,0,0],[1,0,1,1,0]],"pips_gross":[[0,0,0,0,1,0,1,1,2,0,1],[0,0,0,0,2,0,0,1,2,0,0],[0,1,2,0,0,0,1,1,1,0,0],[0,0,1,1,1,0,1,0,1,0,0],[0,0,1,1,1,0,0,1,0,1,0],[0,1,1,1,2,0,0,0,0,0,1]],"pips_blocked":[[0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0]],"spent":{"dev":[0,0,0,0,0,0],"city":[0,0,0,0,0,0],"settlement":[0,0,0,0,0,0],"road":[0,0,0,0,0,0],"ship":[0,0,0,0,0,0]},"trade_given":[0,0,0,0,0,0],"trade_received":[0,0,0,0,0,0],"bank_given":[0,0,0,0,0,0],"bank_received":[0,0,0,0,0,0],"steals":[0,0,0,0,0,0],"stolen_from":[0,0,0,0,0,0],"blocked_by":[[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]],"monopoly_lost_to":[[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]],"discarded":[0,0,0,0,0,0],"picked":[0,0,0,0,0,0],"longest_road":null,"largest_army":null,"road_length":[1,1,1,1,1,1],"reach":[55,9,27,27,60,73],"res_pips":[[4,3,8,6,0,0],[3,0,7,5,5,0],[6,3,6,0,5,0],[3,3,5,0,9,0],[4,3,2,5,4,0],[2,3,5,5,5,0]],"ports":[[],[3],[],[0],[0],[]],"reach_gold":[0,0,0,0,0,0],"reach_island":[0,0,0,0,0,0],"reach_port":[2,1,2,0,1,2]},
