@@ -12773,6 +12773,173 @@
         }
       },
       "events": null
+    },
+    {
+      "id": "2026-12-06-a",
+      "date": "2026-12-06",
+      "platform": "twosheep",
+      "source": "twosheep import: game summary",
+      "twosheep_id": "-P8Bb86ZNn5k7SuPIHn-",
+      "settings": {
+        "vp_to_win": 14,
+        "expansion": "seafarers",
+        "scenario": "new_shores",
+        "notes": ""
+      },
+      "n_seats": 6,
+      "turns": 44,
+      "duration_seconds": null,
+      "winner": "ms",
+      "players": [
+        {
+          "player": "jd",
+          "seat": 1,
+          "game_color": "red",
+          "vp": 7,
+          "resources_from_dice": 54,
+          "dev_cards_bought": {
+            "knight": 0,
+            "victory_point": 0,
+            "road_building": 0,
+            "year_of_plenty": 0,
+            "monopoly": 0
+          },
+          "vp_breakdown": {
+            "settlements": 3,
+            "cities": 4,
+            "vp_cards": 0,
+            "largest_army": 0,
+            "longest_road": 0,
+            "islands": 0
+          }
+        },
+        {
+          "player": "ms",
+          "seat": 2,
+          "game_color": "black",
+          "vp": 14,
+          "resources_from_dice": 61,
+          "dev_cards_bought": {
+            "knight": 1,
+            "victory_point": 0,
+            "road_building": 2,
+            "year_of_plenty": 0,
+            "monopoly": 0
+          },
+          "vp_breakdown": {
+            "settlements": 2,
+            "cities": 6,
+            "vp_cards": 0,
+            "largest_army": 0,
+            "longest_road": 2,
+            "islands": 4
+          }
+        },
+        {
+          "player": "a",
+          "seat": 3,
+          "game_color": "purple",
+          "vp": 7,
+          "resources_from_dice": 32,
+          "dev_cards_bought": {
+            "knight": 0,
+            "victory_point": 0,
+            "road_building": 0,
+            "year_of_plenty": 1,
+            "monopoly": 0
+          },
+          "vp_breakdown": {
+            "settlements": 3,
+            "cities": 2,
+            "vp_cards": 0,
+            "largest_army": 0,
+            "longest_road": 0,
+            "islands": 2
+          }
+        },
+        {
+          "player": "guest-1",
+          "seat": 4,
+          "game_color": "blue",
+          "vp": 6,
+          "resources_from_dice": 43,
+          "dev_cards_bought": {
+            "knight": 2,
+            "victory_point": 1,
+            "road_building": 0,
+            "year_of_plenty": 0,
+            "monopoly": 0
+          },
+          "vp_breakdown": {
+            "settlements": 3,
+            "cities": 2,
+            "vp_cards": 1,
+            "largest_army": 0,
+            "longest_road": 0,
+            "islands": 0
+          }
+        },
+        {
+          "player": "dh",
+          "seat": 5,
+          "game_color": "pink",
+          "vp": 7,
+          "resources_from_dice": 29,
+          "dev_cards_bought": {
+            "knight": 0,
+            "victory_point": 0,
+            "road_building": 0,
+            "year_of_plenty": 0,
+            "monopoly": 0
+          },
+          "vp_breakdown": {
+            "settlements": 1,
+            "cities": 6,
+            "vp_cards": 0,
+            "largest_army": 0,
+            "longest_road": 0,
+            "islands": 0
+          }
+        },
+        {
+          "player": "nd",
+          "seat": 6,
+          "game_color": "green",
+          "vp": 8,
+          "resources_from_dice": 47,
+          "dev_cards_bought": {
+            "knight": 1,
+            "victory_point": 1,
+            "road_building": 1,
+            "year_of_plenty": 0,
+            "monopoly": 0
+          },
+          "vp_breakdown": {
+            "settlements": 3,
+            "cities": 4,
+            "vp_cards": 1,
+            "largest_army": 0,
+            "longest_road": 0,
+            "islands": 0
+          }
+        }
+      ],
+      "dice": {
+        "counts": {
+          "2": 0,
+          "3": 1,
+          "4": 4,
+          "5": 4,
+          "6": 8,
+          "7": 6,
+          "8": 7,
+          "9": 5,
+          "10": 9,
+          "11": 0,
+          "12": 0
+        }
+      },
+      "events": null
     }
   ]
 }
