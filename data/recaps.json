@@ -672,6 +672,12 @@
    "headline": "MS Rides Hot Dice to Island-Hopping Blowout",
    "recap": "MS reached 14 on turn 44 with a settlement, an island bonus and Longest Road taken from LD, winning by 6 over ND. The game really swung on turn 26. A settlement and island bonus there was worth a 3 VP swing and took the lead back from AT, who had gone ahead 6 to 4 on turn 21, and nobody took it from MS after that. MS was also the most robbed player at the table, losing 6 cards, which hardly mattered with the dice paying out 61 cards against 38 expected. Going into the final turn, JD looked like the biggest threat on what the table could see, and finished tied with AT and DH for third on 7.",
    "model": "claude-opus-5-5"
+  },
+  "2026-12-06-b": {
+   "hash": "359c6f6aace2807a",
+   "headline": "DH Wins the Longest Road Tug of War",
+   "recap": "DH won on turn 57 by taking Longest Road from JD on the final turn, finishing 14 to 10. The road decided the game: JD took it on turn 17, and after DH first grabbed it on turn 33 it went back and forth between the two of them on turns 35, 45, 50 and 57. JD led for 54% of the game and got within 3 of winning on turn 38. DH's city and road on turn 45 swung 5 VP and made it 10 to 9, but JD took the road back on turn 50 to lead 11 to 8. DH had the best opening at 22 dots and the hottest dice, 65 cards against 46 expected, and still spent only 10% of the game in front.",
+   "model": "claude-opus-5-5"
   }
  }
 }
