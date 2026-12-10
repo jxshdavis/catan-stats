@@ -678,6 +678,12 @@
    "headline": "DH Wins the Longest Road Tug of War",
    "recap": "DH won on turn 57 by taking Longest Road from JD on the final turn, finishing 14 to 10. The road decided the game: JD took it on turn 17, and after DH first grabbed it on turn 33 it went back and forth between the two of them on turns 35, 45, 50 and 57. JD led for 54% of the game and got within 3 of winning on turn 38. DH's city and road on turn 45 swung 5 VP and made it 10 to 9, but JD took the road back on turn 50 to lead 11 to 8. DH had the best opening at 22 dots and the hottest dice, 65 cards against 46 expected, and still spent only 10% of the game in front.",
    "model": "claude-opus-5-5"
+  },
+  "2026-12-09-a": {
+   "hash": "f7a496325a74fa10",
+   "headline": "LD Erases 6 VP Deficit, Wins With Final City",
+   "recap": "LD won with a city on the final turn, finishing 14 to 13 over MS. For most of the game it looked like it belonged to MS, who spent 77% of it in sole lead and was within 3 of winning on turn 46, when LD was 6 VP back. LD's way back started on turn 51 with a settlement and an island bonus, a 3 VP swing, and it came despite the coldest dice at the table, 7 cards under expectation. JD got the hot dice instead, 9 cards over expectation, and then gave exactly 9 cards back as discards to 7s.",
+   "model": "claude-opus-5-5"
   }
  }
 }
