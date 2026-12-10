@@ -690,6 +690,12 @@
    "headline": "ND Turns Weakest Opening Into 14 to 8 Rout",
    "recap": "ND won by 6 points. They were already in front before their last turn and closed it out on turn 64 with a settlement and a hidden VP card. JD had the lead briefly after taking Longest Road on turn 30 to go up 5 to 4. ND took the road back on turn 46, a 4 VP swing that made it 7 to 4, and nobody led again after that. ND also picked up Largest Army on turn 61, so they ended the game holding both bonuses, with JD on 8 and LD on 7. They did all this from the weakest opening at the table, 19 dots, and the game ranked 107 of 115 for closeness.",
    "model": "claude-opus-5-5"
+  },
+  "2026-12-09-c": {
+   "hash": "5f204577b87ba22c",
+   "headline": "LD Reclaims Longest Road on Final Turn to Win",
+   "recap": "LD reached 14 on turn 71 by taking Longest Road back from JD on the final turn, finishing ahead of JD and ND, who tied on 9. The road went back and forth late: LD took it and the lead at 8 to 6 on turn 53, JD grabbed both back at 10 to 9 on turn 61, and LD reclaimed it for good. LD also had the hottest dice at the table, collecting 79 cards against 71 expected. ND had the best opening at 21 dots but the coldest dice, 55 cards against 71 expected, and discarded 9 cards to 7s, yet still tied for second with 3 cities and 2 VP cards.",
+   "model": "claude-opus-5-5"
   }
  }
 }

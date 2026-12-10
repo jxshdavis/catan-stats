@@ -13309,6 +13309,107 @@
         }
       },
       "events": null
+    },
+    {
+      "id": "2026-12-09-c",
+      "date": "2026-12-09",
+      "platform": "twosheep",
+      "source": "twosheep import: game summary",
+      "twosheep_id": "-P8ThkuMfLM2mKOKVRqD",
+      "settings": {
+        "vp_to_win": 14,
+        "expansion": "seafarers",
+        "scenario": "new_shores",
+        "notes": ""
+      },
+      "n_seats": 3,
+      "turns": 71,
+      "duration_seconds": null,
+      "winner": "ld",
+      "players": [
+        {
+          "player": "jd",
+          "seat": 1,
+          "game_color": "red",
+          "vp": 9,
+          "resources_from_dice": 47,
+          "dev_cards_bought": {
+            "knight": 0,
+            "victory_point": 0,
+            "road_building": 0,
+            "year_of_plenty": 0,
+            "monopoly": 0
+          },
+          "vp_breakdown": {
+            "settlements": 5,
+            "cities": 2,
+            "vp_cards": 0,
+            "largest_army": 0,
+            "longest_road": 0,
+            "islands": 2
+          }
+        },
+        {
+          "player": "ld",
+          "seat": 2,
+          "game_color": "purple",
+          "vp": 14,
+          "resources_from_dice": 79,
+          "dev_cards_bought": {
+            "knight": 1,
+            "victory_point": 1,
+            "road_building": 0,
+            "year_of_plenty": 0,
+            "monopoly": 0
+          },
+          "vp_breakdown": {
+            "settlements": 5,
+            "cities": 4,
+            "vp_cards": 1,
+            "largest_army": 0,
+            "longest_road": 2,
+            "islands": 2
+          }
+        },
+        {
+          "player": "nd",
+          "seat": 3,
+          "game_color": "green",
+          "vp": 9,
+          "resources_from_dice": 55,
+          "dev_cards_bought": {
+            "knight": 0,
+            "victory_point": 2,
+            "road_building": 0,
+            "year_of_plenty": 0,
+            "monopoly": 0
+          },
+          "vp_breakdown": {
+            "settlements": 1,
+            "cities": 6,
+            "vp_cards": 2,
+            "largest_army": 0,
+            "longest_road": 0,
+            "islands": 0
+          }
+        }
+      ],
+      "dice": {
+        "counts": {
+          "2": 2,
+          "3": 6,
+          "4": 8,
+          "5": 5,
+          "6": 5,
+          "7": 12,
+          "8": 9,
+          "9": 5,
+          "10": 6,
+          "11": 9,
+          "12": 4
+        }
+      },
+      "events": null
     }
   ]
 }
