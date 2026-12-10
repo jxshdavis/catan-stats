@@ -684,6 +684,12 @@
    "headline": "LD Erases 6 VP Deficit, Wins With Final City",
    "recap": "LD won with a city on the final turn, finishing 14 to 13 over MS. For most of the game it looked like it belonged to MS, who spent 77% of it in sole lead and was within 3 of winning on turn 46, when LD was 6 VP back. LD's way back started on turn 51 with a settlement and an island bonus, a 3 VP swing, and it came despite the coldest dice at the table, 7 cards under expectation. JD got the hot dice instead, 9 cards over expectation, and then gave exactly 9 cards back as discards to 7s.",
    "model": "claude-opus-5-5"
+  },
+  "2026-12-09-b": {
+   "hash": "d9be380974476466",
+   "headline": "ND Turns Weakest Opening Into 14 to 8 Rout",
+   "recap": "ND won by 6 points. They were already in front before their last turn and closed it out on turn 64 with a settlement and a hidden VP card. JD had the lead briefly after taking Longest Road on turn 30 to go up 5 to 4. ND took the road back on turn 46, a 4 VP swing that made it 7 to 4, and nobody led again after that. ND also picked up Largest Army on turn 61, so they ended the game holding both bonuses, with JD on 8 and LD on 7. They did all this from the weakest opening at the table, 19 dots, and the game ranked 107 of 115 for closeness.",
+   "model": "claude-opus-5-5"
   }
  }
 }
