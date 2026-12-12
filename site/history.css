@@ -4,7 +4,7 @@
   color-scheme: light;
   --page: #faf9f6; --ink: #161514; --ink-2: #4b4945; --muted: #7a776f; --hair: #e6e3dc; --axis: #cfcac0; --wash: #f2f0ea;
   --tc-black: #35312f; --tc-white: #b6bec8; --tc-green: #305c23; --tc-blue: #396598; --tc-teal: #3b9aa2;
-  --tc-orange: #c86b4f; --tc-yellow: #d7a446; --tc-red: #b9504a; --tc-pink: #b65b65; --tc-purple: #5c3f86;
+  --tc-orange: #c86b4f; --tc-yellow: #d7a446; --tc-red: #b8473f; --tc-pink: #d277a7; --tc-purple: #5c3f86;
   --res-wood: #2f6b3a; --res-brick: #b3532e; --res-sheep: #93c15a; --res-wheat: #e3b23c; --res-ore: #7d858c;
   --res-gold: #c9a227; --res-desert: #d9cfb4;
   --heat-build: 170 60 25; --heat-road: 40 100 110; --heat-robber: 70 45 125; --heat-open: 40 105 55;
@@ -17,7 +17,7 @@
     color-scheme: dark;
     --page: #141413; --ink: #edebe5; --ink-2: #b9b5ac; --muted: #8d897f; --hair: #2a2926; --axis: #3b3a36; --wash: #1d1c1a;
     --tc-black: #6f6863; --tc-white: #f2eee6; --tc-green: #529d74; --tc-blue: #718bc3; --tc-teal: #7ecaca;
-    --tc-orange: #c67838; --tc-yellow: #e2c675; --tc-red: #d06a60; --tc-pink: #d47eac; --tc-purple: #7d78ca;
+    --tc-orange: #c67838; --tc-yellow: #e2c675; --tc-red: #cf5548; --tc-pink: #e08fbe; --tc-purple: #7d78ca;
     --res-wood: #4f9a5c; --res-brick: #cf6a43; --res-sheep: #9fcb69; --res-wheat: #e8bd52; --res-ore: #9aa2a9;
     --res-gold: #e0bf4a; --res-desert: #6b6450;
     --heat-build: 245 170 70; --heat-road: 110 205 205; --heat-robber: 175 145 245; --heat-open: 130 215 125;
@@ -28,7 +28,7 @@
   color-scheme: dark;
   --page: #141413; --ink: #edebe5; --ink-2: #b9b5ac; --muted: #8d897f; --hair: #2a2926; --axis: #3b3a36; --wash: #1d1c1a;
   --tc-black: #6f6863; --tc-white: #f2eee6; --tc-green: #529d74; --tc-blue: #718bc3; --tc-teal: #7ecaca;
-  --tc-orange: #c67838; --tc-yellow: #e2c675; --tc-red: #d06a60; --tc-pink: #d47eac; --tc-purple: #7d78ca;
+  --tc-orange: #c67838; --tc-yellow: #e2c675; --tc-red: #cf5548; --tc-pink: #e08fbe; --tc-purple: #7d78ca;
   --res-wood: #4f9a5c; --res-brick: #cf6a43; --res-sheep: #9fcb69; --res-wheat: #e8bd52; --res-ore: #9aa2a9;
   --res-gold: #e0bf4a; --res-desert: #6b6450;
   --heat-build: 245 170 70; --heat-road: 110 205 205; --heat-robber: 175 145 245; --heat-open: 130 215 125;
