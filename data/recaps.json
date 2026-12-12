@@ -702,6 +702,12 @@
    "headline": "LD steals game 117 with final-turn island settlement",
    "recap": "LD won on the final turn, building a settlement that earned an island bonus and finishing on 15 with 2 VP cards nobody had seen. The lead changed hands 7 times, and ND looked like the likelier winner after taking Largest Army and an 11 to 10 lead on turn 84. LD got there with the coldest dice at the table, 63 cards against 74 expected, and relied on Longest Road and 4 points from islands. JD was robbed of 12 cards and had 16 more blocked by the robber, yet still took the lead 3 times.",
    "model": "claude-opus-5-5"
+  },
+  "2026-12-12-a": {
+   "hash": "de1a064f40b97d3c",
+   "headline": "ND Takes Longest Road, Then Reveals 2 VP Cards",
+   "recap": "ND reached 14 on turn 67 by revealing 2 hidden VP cards, finishing 2 ahead of LD. For most of the game the lead went back and forth between DH and JD, who each spent 30% of it in front, while ND led for only 9%. The game turned on turn 59, when ND took Longest Road from JD and the lead along with it, 10 to 9, then added Largest Army on turn 63. JD had the hottest dice at the table, but 8 cards were blocked by the robber, and JD finished last on 8 without a single city. ND won despite discarding 15 cards to 7s, more than anyone else.",
+   "model": "claude-opus-5-5"
   }
  }
 }
