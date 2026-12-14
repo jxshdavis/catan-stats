@@ -15,7 +15,7 @@
       },
       "n_seats": 4,
       "turns": 70,
-      "duration_seconds": null,
+      "duration_seconds": 3333,
       "winner": "nd",
       "players": [
         {
@@ -138,7 +138,7 @@
       },
       "n_seats": 4,
       "turns": 76,
-      "duration_seconds": null,
+      "duration_seconds": 4357,
       "winner": "ld",
       "players": [
         {
@@ -261,7 +261,7 @@
       },
       "n_seats": 3,
       "turns": 75,
-      "duration_seconds": null,
+      "duration_seconds": 1574,
       "winner": "ld",
       "players": [
         {
@@ -362,7 +362,7 @@
       },
       "n_seats": 3,
       "turns": 67,
-      "duration_seconds": null,
+      "duration_seconds": 2384,
       "winner": "jd",
       "players": [
         {
@@ -463,7 +463,7 @@
       },
       "n_seats": 3,
       "turns": 92,
-      "duration_seconds": null,
+      "duration_seconds": 3449,
       "winner": "nd",
       "players": [
         {
@@ -564,7 +564,7 @@
       },
       "n_seats": 4,
       "turns": 74,
-      "duration_seconds": null,
+      "duration_seconds": 3745,
       "winner": "ld",
       "players": [
         {
@@ -687,7 +687,7 @@
       },
       "n_seats": 3,
       "turns": 103,
-      "duration_seconds": null,
+      "duration_seconds": 2985,
       "winner": "jd",
       "players": [
         {
@@ -788,7 +788,7 @@
       },
       "n_seats": 4,
       "turns": 102,
-      "duration_seconds": null,
+      "duration_seconds": 6257,
       "winner": "ld",
       "players": [
         {
@@ -911,7 +911,7 @@
       },
       "n_seats": 3,
       "turns": 90,
-      "duration_seconds": null,
+      "duration_seconds": 3996,
       "winner": "nd",
       "players": [
         {
@@ -1012,7 +1012,7 @@
       },
       "n_seats": 4,
       "turns": 79,
-      "duration_seconds": null,
+      "duration_seconds": 3583,
       "winner": "jd",
       "players": [
         {
@@ -1135,7 +1135,7 @@
       },
       "n_seats": 4,
       "turns": 70,
-      "duration_seconds": null,
+      "duration_seconds": 4248,
       "winner": "jd",
       "players": [
         {
@@ -1258,7 +1258,7 @@
       },
       "n_seats": 4,
       "turns": 70,
-      "duration_seconds": null,
+      "duration_seconds": 3374,
       "winner": "a",
       "players": [
         {
@@ -1381,7 +1381,7 @@
       },
       "n_seats": 3,
       "turns": 62,
-      "duration_seconds": null,
+      "duration_seconds": 1536,
       "winner": "jd",
       "players": [
         {
@@ -1482,7 +1482,7 @@
       },
       "n_seats": 4,
       "turns": 92,
-      "duration_seconds": null,
+      "duration_seconds": 3196,
       "winner": "mb",
       "players": [
         {
@@ -1605,7 +1605,7 @@
       },
       "n_seats": 3,
       "turns": 117,
-      "duration_seconds": null,
+      "duration_seconds": 3080,
       "winner": "nd",
       "players": [
         {
@@ -1706,7 +1706,7 @@
       },
       "n_seats": 3,
       "turns": 47,
-      "duration_seconds": null,
+      "duration_seconds": 974,
       "winner": "nd",
       "players": [
         {
@@ -1807,7 +1807,7 @@
       },
       "n_seats": 3,
       "turns": 106,
-      "duration_seconds": null,
+      "duration_seconds": 2129,
       "winner": "jd",
       "players": [
         {
@@ -1908,7 +1908,7 @@
       },
       "n_seats": 4,
       "turns": 61,
-      "duration_seconds": null,
+      "duration_seconds": 2786,
       "winner": "ms",
       "players": [
         {
@@ -2031,7 +2031,7 @@
       },
       "n_seats": 3,
       "turns": 70,
-      "duration_seconds": null,
+      "duration_seconds": 1929,
       "winner": "ms",
       "players": [
         {
@@ -2132,7 +2132,7 @@
       },
       "n_seats": 3,
       "turns": 95,
-      "duration_seconds": null,
+      "duration_seconds": 2114,
       "winner": "ld",
       "players": [
         {
@@ -2233,7 +2233,7 @@
       },
       "n_seats": 3,
       "turns": 82,
-      "duration_seconds": null,
+      "duration_seconds": 2760,
       "winner": "jd",
       "players": [
         {
@@ -2334,7 +2334,7 @@
       },
       "n_seats": 4,
       "turns": 89,
-      "duration_seconds": null,
+      "duration_seconds": 2879,
       "winner": "jd",
       "players": [
         {
@@ -2457,7 +2457,7 @@
       },
       "n_seats": 4,
       "turns": 84,
-      "duration_seconds": null,
+      "duration_seconds": 1685,
       "winner": "jd",
       "players": [
         {
@@ -2580,7 +2580,7 @@
       },
       "n_seats": 4,
       "turns": 84,
-      "duration_seconds": null,
+      "duration_seconds": 1771,
       "winner": "jd",
       "players": [
         {
@@ -2703,7 +2703,7 @@
       },
       "n_seats": 3,
       "turns": 90,
-      "duration_seconds": null,
+      "duration_seconds": 2365,
       "winner": "ld",
       "players": [
         {
@@ -2804,7 +2804,7 @@
       },
       "n_seats": 4,
       "turns": 89,
-      "duration_seconds": null,
+      "duration_seconds": 2438,
       "winner": "nd",
       "players": [
         {
@@ -2927,7 +2927,7 @@
       },
       "n_seats": 4,
       "turns": 69,
-      "duration_seconds": null,
+      "duration_seconds": 2107,
       "winner": "a",
       "players": [
         {
@@ -3050,7 +3050,7 @@
       },
       "n_seats": 4,
       "turns": 93,
-      "duration_seconds": null,
+      "duration_seconds": 2594,
       "winner": "ld",
       "players": [
         {
@@ -3173,7 +3173,7 @@
       },
       "n_seats": 4,
       "turns": 53,
-      "duration_seconds": null,
+      "duration_seconds": 3093,
       "winner": "ld",
       "players": [
         {
@@ -3296,7 +3296,7 @@
       },
       "n_seats": 3,
       "turns": 139,
-      "duration_seconds": null,
+      "duration_seconds": 2607,
       "winner": "nd",
       "players": [
         {
@@ -3397,7 +3397,7 @@
       },
       "n_seats": 3,
       "turns": 88,
-      "duration_seconds": null,
+      "duration_seconds": 1919,
       "winner": "ms",
       "players": [
         {
@@ -3498,7 +3498,7 @@
       },
       "n_seats": 4,
       "turns": 94,
-      "duration_seconds": null,
+      "duration_seconds": 2492,
       "winner": "nd",
       "players": [
         {
@@ -3621,7 +3621,7 @@
       },
       "n_seats": 4,
       "turns": 64,
-      "duration_seconds": null,
+      "duration_seconds": 1782,
       "winner": "a",
       "players": [
         {
@@ -3744,7 +3744,7 @@
       },
       "n_seats": 4,
       "turns": 70,
-      "duration_seconds": null,
+      "duration_seconds": 1719,
       "winner": "nd",
       "players": [
         {
@@ -3867,7 +3867,7 @@
       },
       "n_seats": 3,
       "turns": 83,
-      "duration_seconds": null,
+      "duration_seconds": 2219,
       "winner": "nd",
       "players": [
         {
@@ -3968,7 +3968,7 @@
       },
       "n_seats": 3,
       "turns": 72,
-      "duration_seconds": null,
+      "duration_seconds": 1569,
       "winner": "ms",
       "players": [
         {
@@ -4069,7 +4069,7 @@
       },
       "n_seats": 4,
       "turns": 59,
-      "duration_seconds": null,
+      "duration_seconds": 1887,
       "winner": "jd",
       "players": [
         {
@@ -4192,7 +4192,7 @@
       },
       "n_seats": 4,
       "turns": 99,
-      "duration_seconds": null,
+      "duration_seconds": 2529,
       "winner": "ld",
       "players": [
         {
@@ -4315,7 +4315,7 @@
       },
       "n_seats": 3,
       "turns": 97,
-      "duration_seconds": null,
+      "duration_seconds": 1514,
       "winner": "ms",
       "players": [
         {
@@ -4416,7 +4416,7 @@
       },
       "n_seats": 4,
       "turns": 75,
-      "duration_seconds": null,
+      "duration_seconds": 2146,
       "winner": "ms",
       "players": [
         {
@@ -4539,7 +4539,7 @@
       },
       "n_seats": 4,
       "turns": 74,
-      "duration_seconds": null,
+      "duration_seconds": 1738,
       "winner": "mb",
       "players": [
         {
@@ -4662,7 +4662,7 @@
       },
       "n_seats": 4,
       "turns": 48,
-      "duration_seconds": null,
+      "duration_seconds": 1411,
       "winner": "ms",
       "players": [
         {
@@ -4785,7 +4785,7 @@
       },
       "n_seats": 4,
       "turns": 82,
-      "duration_seconds": null,
+      "duration_seconds": 3284,
       "winner": "nd",
       "players": [
         {
@@ -4908,7 +4908,7 @@
       },
       "n_seats": 3,
       "turns": 92,
-      "duration_seconds": null,
+      "duration_seconds": 1428,
       "winner": "ms",
       "players": [
         {
@@ -5009,7 +5009,7 @@
       },
       "n_seats": 3,
       "turns": 109,
-      "duration_seconds": null,
+      "duration_seconds": 1884,
       "winner": "jd",
       "players": [
         {
@@ -5110,7 +5110,7 @@
       },
       "n_seats": 5,
       "turns": 79,
-      "duration_seconds": null,
+      "duration_seconds": 2384,
       "winner": "ms",
       "players": [
         {
@@ -5255,7 +5255,7 @@
       },
       "n_seats": 3,
       "turns": 92,
-      "duration_seconds": null,
+      "duration_seconds": 1599,
       "winner": "jd",
       "players": [
         {
@@ -5356,7 +5356,7 @@
       },
       "n_seats": 3,
       "turns": 43,
-      "duration_seconds": null,
+      "duration_seconds": 1384,
       "winner": "nd",
       "players": [
         {
@@ -5457,7 +5457,7 @@
       },
       "n_seats": 3,
       "turns": 55,
-      "duration_seconds": null,
+      "duration_seconds": 2140,
       "winner": "dh",
       "players": [
         {
@@ -5558,7 +5558,7 @@
       },
       "n_seats": 3,
       "turns": 53,
-      "duration_seconds": null,
+      "duration_seconds": 1341,
       "winner": "dh",
       "players": [
         {
@@ -5659,7 +5659,7 @@
       },
       "n_seats": 3,
       "turns": 86,
-      "duration_seconds": null,
+      "duration_seconds": 2007,
       "winner": "nd",
       "players": [
         {
@@ -5760,7 +5760,7 @@
       },
       "n_seats": 3,
       "turns": 89,
-      "duration_seconds": null,
+      "duration_seconds": 2640,
       "winner": "ld",
       "players": [
         {
@@ -5861,7 +5861,7 @@
       },
       "n_seats": 3,
       "turns": 67,
-      "duration_seconds": null,
+      "duration_seconds": 2396,
       "winner": "dh",
       "players": [
         {
@@ -5962,7 +5962,7 @@
       },
       "n_seats": 3,
       "turns": 74,
-      "duration_seconds": null,
+      "duration_seconds": 3187,
       "winner": "dh",
       "players": [
         {
@@ -6063,7 +6063,7 @@
       },
       "n_seats": 3,
       "turns": 63,
-      "duration_seconds": null,
+      "duration_seconds": 1666,
       "winner": "dh",
       "players": [
         {
@@ -6164,7 +6164,7 @@
       },
       "n_seats": 3,
       "turns": 77,
-      "duration_seconds": null,
+      "duration_seconds": 2605,
       "winner": "nd",
       "players": [
         {
@@ -6265,7 +6265,7 @@
       },
       "n_seats": 3,
       "turns": 69,
-      "duration_seconds": null,
+      "duration_seconds": 2603,
       "winner": "dh",
       "players": [
         {
@@ -6366,7 +6366,7 @@
       },
       "n_seats": 3,
       "turns": 78,
-      "duration_seconds": null,
+      "duration_seconds": 2695,
       "winner": "nd",
       "players": [
         {
@@ -6467,7 +6467,7 @@
       },
       "n_seats": 3,
       "turns": 82,
-      "duration_seconds": null,
+      "duration_seconds": 3155,
       "winner": "dh",
       "players": [
         {
@@ -6568,7 +6568,7 @@
       },
       "n_seats": 3,
       "turns": 66,
-      "duration_seconds": null,
+      "duration_seconds": 2177,
       "winner": "dh",
       "players": [
         {
@@ -6669,7 +6669,7 @@
       },
       "n_seats": 3,
       "turns": 73,
-      "duration_seconds": null,
+      "duration_seconds": 2148,
       "winner": "dh",
       "players": [
         {
@@ -6770,7 +6770,7 @@
       },
       "n_seats": 3,
       "turns": 75,
-      "duration_seconds": null,
+      "duration_seconds": 1627,
       "winner": "jd",
       "players": [
         {
@@ -6871,7 +6871,7 @@
       },
       "n_seats": 3,
       "turns": 107,
-      "duration_seconds": null,
+      "duration_seconds": 2157,
       "winner": "ms",
       "players": [
         {
@@ -6972,7 +6972,7 @@
       },
       "n_seats": 3,
       "turns": 76,
-      "duration_seconds": null,
+      "duration_seconds": 1034,
       "winner": "ms",
       "players": [
         {
@@ -7073,7 +7073,7 @@
       },
       "n_seats": 3,
       "turns": 90,
-      "duration_seconds": null,
+      "duration_seconds": 1456,
       "winner": "a",
       "players": [
         {
@@ -7174,7 +7174,7 @@
       },
       "n_seats": 3,
       "turns": 61,
-      "duration_seconds": null,
+      "duration_seconds": 1242,
       "winner": "nd",
       "players": [
         {
@@ -7275,7 +7275,7 @@
       },
       "n_seats": 3,
       "turns": 63,
-      "duration_seconds": null,
+      "duration_seconds": 1218,
       "winner": "ms",
       "players": [
         {
@@ -7376,7 +7376,7 @@
       },
       "n_seats": 3,
       "turns": 75,
-      "duration_seconds": null,
+      "duration_seconds": 1304,
       "winner": "ms",
       "players": [
         {
@@ -7477,7 +7477,7 @@
       },
       "n_seats": 3,
       "turns": 73,
-      "duration_seconds": null,
+      "duration_seconds": 1300,
       "winner": "jd",
       "players": [
         {
@@ -7578,7 +7578,7 @@
       },
       "n_seats": 4,
       "turns": 95,
-      "duration_seconds": null,
+      "duration_seconds": 2707,
       "winner": "mb",
       "players": [
         {
@@ -7701,7 +7701,7 @@
       },
       "n_seats": 4,
       "turns": 62,
-      "duration_seconds": null,
+      "duration_seconds": 1863,
       "winner": "nd",
       "players": [
         {
@@ -7824,7 +7824,7 @@
       },
       "n_seats": 5,
       "turns": 68,
-      "duration_seconds": null,
+      "duration_seconds": 2908,
       "winner": "jd",
       "players": [
         {
@@ -7969,7 +7969,7 @@
       },
       "n_seats": 3,
       "turns": 65,
-      "duration_seconds": null,
+      "duration_seconds": 1271,
       "winner": "ms",
       "players": [
         {
@@ -8070,7 +8070,7 @@
       },
       "n_seats": 4,
       "turns": 71,
-      "duration_seconds": null,
+      "duration_seconds": 2322,
       "winner": "nd",
       "players": [
         {
@@ -8193,7 +8193,7 @@
       },
       "n_seats": 6,
       "turns": 53,
-      "duration_seconds": null,
+      "duration_seconds": 2504,
       "winner": "ms",
       "players": [
         {
@@ -8360,7 +8360,7 @@
       },
       "n_seats": 5,
       "turns": 81,
-      "duration_seconds": null,
+      "duration_seconds": 2479,
       "winner": "jd",
       "players": [
         {
@@ -8505,7 +8505,7 @@
       },
       "n_seats": 4,
       "turns": 61,
-      "duration_seconds": null,
+      "duration_seconds": 1207,
       "winner": "ms",
       "players": [
         {
@@ -8628,7 +8628,7 @@
       },
       "n_seats": 4,
       "turns": 70,
-      "duration_seconds": null,
+      "duration_seconds": 1506,
       "winner": "ms",
       "players": [
         {
@@ -8751,7 +8751,7 @@
       },
       "n_seats": 4,
       "turns": 66,
-      "duration_seconds": null,
+      "duration_seconds": 1623,
       "winner": "ms",
       "players": [
         {
@@ -8874,7 +8874,7 @@
       },
       "n_seats": 3,
       "turns": 85,
-      "duration_seconds": null,
+      "duration_seconds": 1721,
       "winner": "nd",
       "players": [
         {
@@ -8975,7 +8975,7 @@
       },
       "n_seats": 3,
       "turns": 90,
-      "duration_seconds": null,
+      "duration_seconds": 2596,
       "winner": "nd",
       "players": [
         {
@@ -9076,7 +9076,7 @@
       },
       "n_seats": 4,
       "turns": 50,
-      "duration_seconds": null,
+      "duration_seconds": 1852,
       "winner": "ms",
       "players": [
         {
@@ -9199,7 +9199,7 @@
       },
       "n_seats": 5,
       "turns": 67,
-      "duration_seconds": null,
+      "duration_seconds": 2372,
       "winner": "ld",
       "players": [
         {
@@ -9344,7 +9344,7 @@
       },
       "n_seats": 5,
       "turns": 88,
-      "duration_seconds": null,
+      "duration_seconds": 2891,
       "winner": "dh",
       "players": [
         {
@@ -9489,7 +9489,7 @@
       },
       "n_seats": 4,
       "turns": 76,
-      "duration_seconds": null,
+      "duration_seconds": 2377,
       "winner": "ld",
       "players": [
         {
@@ -9612,7 +9612,7 @@
       },
       "n_seats": 4,
       "turns": 55,
-      "duration_seconds": null,
+      "duration_seconds": 1629,
       "winner": "ms",
       "players": [
         {
@@ -9735,7 +9735,7 @@
       },
       "n_seats": 4,
       "turns": 71,
-      "duration_seconds": null,
+      "duration_seconds": 1970,
       "winner": "dh",
       "players": [
         {
@@ -9858,7 +9858,7 @@
       },
       "n_seats": 5,
       "turns": 54,
-      "duration_seconds": null,
+      "duration_seconds": 2038,
       "winner": "dh",
       "players": [
         {
@@ -10003,7 +10003,7 @@
       },
       "n_seats": 5,
       "turns": 67,
-      "duration_seconds": null,
+      "duration_seconds": 2084,
       "winner": "jd",
       "players": [
         {
@@ -10148,7 +10148,7 @@
       },
       "n_seats": 3,
       "turns": 70,
-      "duration_seconds": null,
+      "duration_seconds": 1213,
       "winner": "jd",
       "players": [
         {
@@ -10249,7 +10249,7 @@
       },
       "n_seats": 3,
       "turns": 86,
-      "duration_seconds": null,
+      "duration_seconds": 1594,
       "winner": "a",
       "players": [
         {
@@ -10350,7 +10350,7 @@
       },
       "n_seats": 4,
       "turns": 65,
-      "duration_seconds": null,
+      "duration_seconds": 1840,
       "winner": "nd",
       "players": [
         {
@@ -10473,7 +10473,7 @@
       },
       "n_seats": 4,
       "turns": 105,
-      "duration_seconds": null,
+      "duration_seconds": 2488,
       "winner": "ld",
       "players": [
         {
@@ -10596,7 +10596,7 @@
       },
       "n_seats": 3,
       "turns": 83,
-      "duration_seconds": null,
+      "duration_seconds": 1370,
       "winner": "dh",
       "players": [
         {
@@ -10697,7 +10697,7 @@
       },
       "n_seats": 5,
       "turns": 93,
-      "duration_seconds": null,
+      "duration_seconds": 2817,
       "winner": "ms",
       "players": [
         {
@@ -10842,7 +10842,7 @@
       },
       "n_seats": 5,
       "turns": 79,
-      "duration_seconds": null,
+      "duration_seconds": 2527,
       "winner": "ld",
       "players": [
         {
@@ -10987,7 +10987,7 @@
       },
       "n_seats": 4,
       "turns": 98,
-      "duration_seconds": null,
+      "duration_seconds": 2599,
       "winner": "ms",
       "players": [
         {
@@ -11110,7 +11110,7 @@
       },
       "n_seats": 3,
       "turns": 68,
-      "duration_seconds": null,
+      "duration_seconds": 1263,
       "winner": "nd",
       "players": [
         {
@@ -11211,7 +11211,7 @@
       },
       "n_seats": 4,
       "turns": 79,
-      "duration_seconds": null,
+      "duration_seconds": 2418,
       "winner": "jd",
       "players": [
         {
@@ -11334,7 +11334,7 @@
       },
       "n_seats": 3,
       "turns": 54,
-      "duration_seconds": null,
+      "duration_seconds": 1515,
       "winner": "nd",
       "players": [
         {
@@ -11435,7 +11435,7 @@
       },
       "n_seats": 4,
       "turns": 76,
-      "duration_seconds": null,
+      "duration_seconds": 2398,
       "winner": "nd",
       "players": [
         {
@@ -11558,7 +11558,7 @@
       },
       "n_seats": 4,
       "turns": 81,
-      "duration_seconds": null,
+      "duration_seconds": 2436,
       "winner": "dh",
       "players": [
         {
@@ -11681,7 +11681,7 @@
       },
       "n_seats": 5,
       "turns": 82,
-      "duration_seconds": null,
+      "duration_seconds": 2342,
       "winner": "jd",
       "players": [
         {
@@ -11826,7 +11826,7 @@
       },
       "n_seats": 4,
       "turns": 84,
-      "duration_seconds": null,
+      "duration_seconds": 2256,
       "winner": "nd",
       "players": [
         {
@@ -11949,7 +11949,7 @@
       },
       "n_seats": 3,
       "turns": 68,
-      "duration_seconds": null,
+      "duration_seconds": 2223,
       "winner": "nd",
       "players": [
         {
@@ -12050,7 +12050,7 @@
       },
       "n_seats": 5,
       "turns": 77,
-      "duration_seconds": null,
+      "duration_seconds": 3018,
       "winner": "jd",
       "players": [
         {
@@ -12195,7 +12195,7 @@
       },
       "n_seats": 5,
       "turns": 67,
-      "duration_seconds": null,
+      "duration_seconds": 3122,
       "winner": "nd",
       "players": [
         {
@@ -12340,7 +12340,7 @@
       },
       "n_seats": 5,
       "turns": 87,
-      "duration_seconds": null,
+      "duration_seconds": 2864,
       "winner": "jd",
       "players": [
         {
@@ -12485,7 +12485,7 @@
       },
       "n_seats": 3,
       "turns": 76,
-      "duration_seconds": null,
+      "duration_seconds": 1705,
       "winner": "dh",
       "players": [
         {
@@ -12586,7 +12586,7 @@
       },
       "n_seats": 3,
       "turns": 57,
-      "duration_seconds": null,
+      "duration_seconds": 1243,
       "winner": "nd",
       "players": [
         {
@@ -12687,7 +12687,7 @@
       },
       "n_seats": 3,
       "turns": 68,
-      "duration_seconds": null,
+      "duration_seconds": 1392,
       "winner": "dh",
       "players": [
         {
@@ -12788,7 +12788,7 @@
       },
       "n_seats": 6,
       "turns": 44,
-      "duration_seconds": null,
+      "duration_seconds": 2491,
       "winner": "ms",
       "players": [
         {
@@ -12955,7 +12955,7 @@
       },
       "n_seats": 6,
       "turns": 57,
-      "duration_seconds": null,
+      "duration_seconds": 2347,
       "winner": "dh",
       "players": [
         {
@@ -13122,7 +13122,7 @@
       },
       "n_seats": 3,
       "turns": 84,
-      "duration_seconds": null,
+      "duration_seconds": 1594,
       "winner": "ld",
       "players": [
         {
@@ -13223,7 +13223,7 @@
       },
       "n_seats": 3,
       "turns": 64,
-      "duration_seconds": null,
+      "duration_seconds": 1320,
       "winner": "nd",
       "players": [
         {
@@ -13324,7 +13324,7 @@
       },
       "n_seats": 3,
       "turns": 71,
-      "duration_seconds": null,
+      "duration_seconds": 1324,
       "winner": "ld",
       "players": [
         {
@@ -13425,7 +13425,7 @@
       },
       "n_seats": 3,
       "turns": 89,
-      "duration_seconds": null,
+      "duration_seconds": 1844,
       "winner": "ld",
       "players": [
         {
@@ -13526,7 +13526,7 @@
       },
       "n_seats": 4,
       "turns": 67,
-      "duration_seconds": null,
+      "duration_seconds": 1782,
       "winner": "nd",
       "players": [
         {
@@ -13649,7 +13649,7 @@
       },
       "n_seats": 5,
       "turns": 90,
-      "duration_seconds": null,
+      "duration_seconds": 2435,
       "winner": "a",
       "players": [
         {
@@ -13776,6 +13776,129 @@
           "10": 9,
           "11": 4,
           "12": 4
+        }
+      },
+      "events": null
+    },
+    {
+      "id": "2026-12-14-b",
+      "date": "2026-12-14",
+      "platform": "twosheep",
+      "source": "twosheep import: game summary",
+      "twosheep_id": "-P8qHZDt7pEAG-y0nUCU",
+      "settings": {
+        "vp_to_win": 14,
+        "expansion": "seafarers",
+        "scenario": "new_shores",
+        "notes": ""
+      },
+      "n_seats": 4,
+      "turns": 76,
+      "duration_seconds": 2302,
+      "winner": "ld",
+      "players": [
+        {
+          "player": "dh",
+          "seat": 1,
+          "game_color": "pink",
+          "vp": 11,
+          "resources_from_dice": 74,
+          "dev_cards_bought": {
+            "knight": 2,
+            "victory_point": 1,
+            "road_building": 0,
+            "year_of_plenty": 0,
+            "monopoly": 0
+          },
+          "vp_breakdown": {
+            "settlements": 4,
+            "cities": 4,
+            "vp_cards": 1,
+            "largest_army": 0,
+            "longest_road": 0,
+            "islands": 2
+          }
+        },
+        {
+          "player": "jd",
+          "seat": 2,
+          "game_color": "red",
+          "vp": 10,
+          "resources_from_dice": 58,
+          "dev_cards_bought": {
+            "knight": 2,
+            "victory_point": 0,
+            "road_building": 0,
+            "year_of_plenty": 1,
+            "monopoly": 0
+          },
+          "vp_breakdown": {
+            "settlements": 2,
+            "cities": 6,
+            "vp_cards": 0,
+            "largest_army": 0,
+            "longest_road": 0,
+            "islands": 2
+          }
+        },
+        {
+          "player": "nd",
+          "seat": 3,
+          "game_color": "green",
+          "vp": 10,
+          "resources_from_dice": 77,
+          "dev_cards_bought": {
+            "knight": 4,
+            "victory_point": 1,
+            "road_building": 1,
+            "year_of_plenty": 0,
+            "monopoly": 1
+          },
+          "vp_breakdown": {
+            "settlements": 3,
+            "cities": 4,
+            "vp_cards": 1,
+            "largest_army": 2,
+            "longest_road": 0,
+            "islands": 0
+          }
+        },
+        {
+          "player": "ld",
+          "seat": 4,
+          "game_color": "purple",
+          "vp": 14,
+          "resources_from_dice": 80,
+          "dev_cards_bought": {
+            "knight": 2,
+            "victory_point": 2,
+            "road_building": 0,
+            "year_of_plenty": 1,
+            "monopoly": 1
+          },
+          "vp_breakdown": {
+            "settlements": 4,
+            "cities": 4,
+            "vp_cards": 2,
+            "largest_army": 0,
+            "longest_road": 2,
+            "islands": 2
+          }
+        }
+      ],
+      "dice": {
+        "counts": {
+          "2": 3,
+          "3": 4,
+          "4": 6,
+          "5": 6,
+          "6": 8,
+          "7": 9,
+          "8": 13,
+          "9": 11,
+          "10": 7,
+          "11": 6,
+          "12": 3
         }
       },
       "events": null
