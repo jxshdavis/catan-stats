@@ -134,16 +134,33 @@
           text: `The spot with the most dots was taken in ${c.pct(d.top)} of ${d.picks} picks, and the average pick sits at the ${c.num(d.mean_pct * 100, 0)}th percentile of what was open.` };
       } },
     { topic: "openings", src: "findings", match: "Turn order", id: "turn-order", title: "Turn order",
-      q: "Does going first matter?", rel: ["openings/draft"],
+      q: "Does going first matter?", rel: ["openings/seat-players", "openings/draft"],
       answer(c) {
         const se = ins(c).seat_effect;
         if (!has(se)) return null;
         const out = [];
-        for (const n of ["3", "4"]) for (const b of (se[n] || {}).seats || []) {
+        for (const n of Object.keys(se)) for (const b of se[n].seats || []) {
           if (b.wins < b.lo || b.wins > b.hi) out.push(`${c.ord(b.seat)} of ${n} won ${b.wins > b.hi ? "more" : "less"} than luck explains (${b.wins} against ${c.num(b.expected, 1)} expected)`);
         }
         return out.length ? { tag: "clear", head: "Turn order matters", text: join(out) + "." }
-          : { tag: "none", head: "No seat has a clear edge", text: "Wins by seat all sit inside the range luck allows, in both 3 and 4 player games." };
+          : { tag: "none", head: "No seat has a clear edge", text: "Wins by seat all sit inside the range luck allows, at every table size." };
+      } },
+    { topic: "openings", src: "findings", match: "Win rate by seat", id: "seat-players", title: "Win rate by seat",
+      q: "Who wins from which seat?", rel: ["openings/turn-order"],
+      answer(c) {
+        const se = ins(c).seat_effect;
+        if (!has(se)) return null;
+        // The best record from any seat at each size, among player-seats with at least 5 games.
+        const out = [];
+        for (const n of Object.keys(se)) {
+          let top = null;
+          for (const p of ids(c)) for (const r of (se[n].players || {})[p] || []) {
+            if (r.games >= 5 && (!top || r.win_rate > top.r.win_rate)) top = { p, r };
+          }
+          if (top) out.push(`${nm(c, top.p)} from ${c.ord(top.r.seat)} of ${n} (${top.r.wins} of ${top.r.games})`);
+        }
+        return { tag: "desc", head: "Each player's record from every seat",
+          text: out.length ? `Best records with 5 or more games at a seat: ${join(out)}.` : "No player has 5 games at any one seat yet." };
       } },
     { topic: "openings", src: "network", match: "Setup contention", id: "contention", title: "Setup contention",
       q: "Who fights over the same hexes at setup?", rel: ["openings/mix", "robber/ledger"],

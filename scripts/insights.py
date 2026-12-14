@@ -438,19 +438,28 @@ def mean_t(xs, level=statlib.LEVEL):
     return {"mean": r3(m), "lo": r3(m - h), "hi": r3(m + h)}
 
 
-def seat_effect(games, draws=10000, seed=2):
-    """Wins by seat in 3 and 4 seat games against sum 1/n, with a 2.5 to 97.5% band from moving the
-    win to a uniformly random seat within each game."""
+def seat_effect(games, is_anon=lambda pid: False, draws=10000, seed=2):
+    """Wins by seat at each table size (3 to 6 seats) against sum 1/n, with a 2.5 to 97.5% band from moving
+    the win to a uniformly random seat within each game. Each size also lists every listed player's games
+    and wins at each seat, so a player's seat record can be read next to everyone's."""
     out = {}
     rng = random.Random(seed)
-    for n in (3, 4):
+    sizes = sorted({len(g["players"]) for g in games})
+    for n in sizes:
         gs = [g for g in games if len(g["players"]) == n
               and sorted(r.get("seat") or 0 for r in g["players"]) == list(range(1, n + 1))]
         if not gs:
             continue
         obs = [0] * n
+        per = defaultdict(lambda: [[0, 0] for _ in range(n)])  # pid -> per seat [games, wins]
         for g in gs:
             obs[next(r["seat"] for r in g["players"] if r["player"] == g["winner"]) - 1] += 1
+            for r in g["players"]:
+                if is_anon(r["player"]):
+                    continue
+                cell = per[r["player"]][r["seat"] - 1]
+                cell[0] += 1
+                cell[1] += r["player"] == g["winner"]
         sims = []
         for _ in range(draws):
             c = [0] * n
@@ -461,8 +470,12 @@ def seat_effect(games, draws=10000, seed=2):
         for s in range(n):
             col = sorted(x[s] for x in sims)
             bars.append({"seat": s + 1, "wins": obs[s], "expected": r3(len(gs) / n),
+                         "win_rate": r3(obs[s] / len(gs)),
                          "lo": col[int(0.025 * draws)], "hi": col[int(0.975 * draws) - 1]})
-        out[str(n)] = {"games": len(gs), "seats": bars}
+        players = {pid: [{"seat": s + 1, "games": c[0], "wins": c[1], "win_rate": r3(c[1] / c[0]) if c[0] else None}
+                         for s, c in enumerate(cells)]
+                   for pid, cells in sorted(per.items())}
+        out[str(n)] = {"games": len(gs), "fair_share": r3(1 / n), "seats": bars, "players": players}
     return out
 
 
@@ -867,7 +880,7 @@ def view_insights(games, replays, pids, is_anon, ranks_of, all_view=None, fast=F
     if len(data) >= G["model_games"]:
         out["best_opener"] = best_opener(data, draws=draws)
     out["opening_by_player"] = opening_by_player(data, is_anon, G["player_rows"])
-    out["seat_effect"] = seat_effect(games, draws=draws)
+    out["seat_effect"] = seat_effect(games, is_anon, draws=draws)
     units = profile_units(games, replays)
     out["trade_bank"] = trade_bank_profile(units, pids, G["player_rows"], B=B)
     out["steal_share"] = steal_share(units, pids, G["player_rows"], B=B)

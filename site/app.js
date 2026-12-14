@@ -570,10 +570,17 @@
           <td class="num">${n}</td><td class="num">${pct(n / p.games)}</td></tr>`).join("")}</tbody></table></div>`
       : `<p class="empty">No piece colors recorded for ${esc(p.name)}'s games yet.</p>`;
 
-    const seats = Object.keys(p.by_seat);
-    const seatHtml = seats.length ? `<div class="panel table-wrap"><table>
-        <thead><tr><th>Seat</th><th class="num">Games</th><th class="num">Wins</th><th class="num">Win rate</th><th class="num">Avg finish</th></tr></thead>
-        <tbody>${seats.map((k) => { const v = p.by_seat[k]; return `<tr><td>${ord(+k)} to play</td><td class="num">${v.games}</td><td class="num">${v.wins}</td><td class="num">${pct(v.win_rate)}</td><td class="num">${num(v.avg_rank)}</td></tr>`; }).join("")}</tbody></table></div>`
+    // One table per table size: a seat means something different at 3 seats than at 6.
+    const seatSizes = Object.keys(p.by_seat || {});
+    const seatAll = ins().seat_effect || {};
+    const seatHtml = seatSizes.length ? `<p class="note">Turn order at each table size. Everyone is the win rate from that seat over every game of that size here, guests and bots included. <a href="#/openings/seat-players">Every player by seat</a></p>
+      <div class="panel table-wrap"><table>
+        <thead><tr><th>Seat</th><th class="num">Games</th><th class="num">Wins</th><th class="num">Win rate</th><th class="num">Everyone</th><th class="num">Avg finish</th></tr></thead>
+        ${seatSizes.map((n) => {
+          const rows = p.by_seat[n], all = seatAll[n], tot = Object.values(rows).reduce((a, v) => a + v.games, 0);
+          return `<tbody><tr class="seat-size"><th colspan="6">${n} players <span class="sub">${tot} ${tot === 1 ? "game" : "games"}, fair share ${pct(1 / n)}</span></th></tr>
+            ${Object.keys(rows).map((k) => { const v = rows[k], e = all && all.seats[k - 1]; return `<tr><td>${ord(+k)} to play</td><td class="num">${v.games}</td><td class="num">${v.wins}</td><td class="num">${pct(v.win_rate)}</td><td class="num">${e ? pct(e.win_rate) : ""}</td><td class="num">${num(v.avg_rank)}</td></tr>`; }).join("")}</tbody>`;
+        }).join("")}</table></div>`
       : `<p class="empty">Seat order hasn't been recorded for ${esc(p.name)}'s games yet. Add a <code>seat</code> number for each player in <code>games.json</code> to fill this in.</p>`;
 
     const rp = p.replay;
@@ -649,19 +656,18 @@
         </table></div>
       </section>
 
-      <div class="two-col">
-        <section class="block">
-          <h2>By player count</h2>
-          <div class="panel table-wrap"><table>
-            <thead><tr><th>Players</th><th class="num">Games</th><th class="num">Wins</th><th class="num">Win rate</th><th class="num">Fair share</th><th class="num">Avg VP</th></tr></thead>
-            <tbody>${Object.entries(p.by_player_count).map(([n, v]) => `<tr><td>${n} players</td><td class="num">${v.games}</td><td class="num">${v.wins}</td><td class="num">${pct(v.win_rate)}</td><td class="num">${pct(1 / n)}</td><td class="num">${num(v.avg_vp)}</td></tr>`).join("")}</tbody>
-          </table></div>
-        </section>
-        <section class="block">
-          <h2>By seat</h2>
-          ${seatHtml}
-        </section>
-      </div>
+      <section class="block">
+        <h2>By player count</h2>
+        <div class="panel table-wrap"><table>
+          <thead><tr><th>Players</th><th class="num">Games</th><th class="num">Wins</th><th class="num">Win rate</th><th class="num">Fair share</th><th class="num">Avg VP</th></tr></thead>
+          <tbody>${Object.entries(p.by_player_count).map(([n, v]) => `<tr><td>${n} players</td><td class="num">${v.games}</td><td class="num">${v.wins}</td><td class="num">${pct(v.win_rate)}</td><td class="num">${pct(1 / n)}</td><td class="num">${num(v.avg_vp)}</td></tr>`).join("")}</tbody>
+        </table></div>
+      </section>
+
+      <section class="block">
+        <h2>By seat</h2>
+        ${seatHtml}
+      </section>
 
       <section class="block">
         <h2>Piece colors</h2>
@@ -1185,12 +1191,25 @@
   // One plain sentence on whether any seat's wins fall outside the chance band.
   function seatVerdict(se) {
     const out = [];
-    for (const n of ["3", "4"]) {
-      for (const b of ((se || {})[n] || {}).seats || []) {
+    for (const n of Object.keys(se || {})) {
+      for (const b of se[n].seats || []) {
         if (b.wins < b.lo || b.wins > b.hi) out.push(`${ord(b.seat)} of ${n} won ${b.wins > b.hi ? "more" : "less"} than luck explains`);
       }
     }
     return out.length ? out.join("; ") + "." : "Every bar sits inside its box, so no seat has a clear edge so far.";
+  }
+
+  // One table size: a row per player (leaderboard order) with their record from every seat, then everyone's.
+  function seatMatrix(n, se, order) {
+    const seats = se.seats.map((b) => b.seat);
+    const cell = (c) => (c && c.games ? `${pct(c.win_rate)} <span class="sub">${c.wins} of ${c.games}</span>` : `<span class="sub">none</span>`);
+    const rows = order.filter((pid) => se.players[pid]);
+    return `<h3 style="margin-top:22px">${n} players <span class="sub">${se.games} ${se.games === 1 ? "game" : "games"}, fair share ${pct(se.fair_share)}</span></h3>
+      <div class="panel table-wrap" style="margin-top:8px"><table>
+        <thead><tr><th>Player</th>${seats.map((k) => `<th class="num">${ord(k)}</th>`).join("")}</tr></thead>
+        <tbody>${rows.map((pid) => `<tr><td>${who(pid)}</td>${se.players[pid].map((c) => `<td class="num">${cell(c)}</td>`).join("")}</tr>`).join("")}
+          <tr class="seat-all"><td>Everyone</td>${se.seats.map((b) => `<td class="num">${cell({ games: se.games, wins: b.wins, win_rate: b.win_rate })}</td>`).join("")}</tr></tbody>
+      </table></div>`;
   }
 
   // ---- Findings: group-level models and tests ------------------------------------------
@@ -1207,6 +1226,7 @@
     const rob = rb ? `<div class="note"><b>Is it the spot or the player?</b> If stronger players simply open better, dots could be standing in for skill. Comparing each player only with their own other games still gives b = ${rbW ? num(rbW.b, 2) : "n/a"}, and adding a term for each player gives ${rbF ? num(rbF.b, 2) : "n/a"}, against ${num(o.b, 2)} for the headline${rbW && rbF && rbW.b > 0 && rbF.b > 0 ? ", so the dots themselves seem to matter, not just who gets them" : ""}. All refits are on <a href="#/about">How it works</a>. ${info("robustness", "Robustness refits")}</div>` : "";
     const d = I.dice_calibration;
     const cl = ROOT.closeness;
+    const seatNs = Object.keys(I.seat_effect || {}).sort((a, b) => a - b);
 
     out.innerHTML = `
       <h1>Findings</h1>
@@ -1246,8 +1266,14 @@
 
       <section class="block">
         <h2>Turn order ${info("seat", "Seat effect")}</h2>
-        <p class="note"><b>How to read:</b> wins by turn order (1st places first and rolls first), in 3 and 4 player games. The tick is a fair share of the wins and the gray box the range luck alone covers 95% of the time. ${seatVerdict(I.seat_effect)}</p>
-        <div class="two-col">${["3", "4"].filter((n) => (I.seat_effect || {})[n]).map((n) => `<div><h3>${n} players <span class="sub">${I.seat_effect[n].games} games</span></h3><div class="panel" style="margin-top:8px"><div class="chart" id="f-seat-${n}"></div></div></div>`).join("") || `<p class="empty">No 3 or 4 player games with seats here.</p>`}</div>
+        <p class="note"><b>How to read:</b> wins by turn order (1st places first and rolls first), at each table size. The tick is a fair share of the wins and the gray box the range luck alone covers 95% of the time. With only a few games at a size the box is wide. ${seatVerdict(I.seat_effect)}</p>
+        <div class="two-col">${seatNs.map((n) => `<div><h3>${n} players <span class="sub">${I.seat_effect[n].games} ${I.seat_effect[n].games === 1 ? "game" : "games"}</span></h3><div class="panel" style="margin-top:8px"><div class="chart" id="f-seat-${n}"></div></div></div>`).join("") || `<p class="empty">No games with seats here.</p>`}</div>
+      </section>
+
+      <section class="block">
+        <h2>Win rate by seat</h2>
+        <p class="note"><b>How to read:</b> each player's win rate from each seat, next to everyone's (every game of that size, guests and bots included) and a fair share. The small numbers are wins of games. A seat with only a handful of games says little on its own; the turn order charts above show how wide luck runs.</p>
+        ${seatNs.map((n) => seatMatrix(n, I.seat_effect[n], order)).join("") || `<p class="empty">No games with seats here.</p>`}
       </section>
 
       <section class="block">
@@ -1316,11 +1342,10 @@
           tip: `${who(pid, false)}<br>Draft-adjusted ${fmtSigned(r.adjusted.mean, 2)} (${fmtSigned(r.adjusted.lo, 2)} to ${fmtSigned(r.adjusted.hi, 2)})<br>Raw ${fmtSigned(r.raw.mean, 2)}<br>${r.games} games${r.unadjusted_games ? `, ${r.unadjusted_games} with 5 or 6 seats left raw` : ""}` })),
       });
     }
-    for (const n of ["3", "4"]) {
-      const se = (I.seat_effect || {})[n];
-      if (!se) continue;
+    for (const n of seatNs) {
+      const se = I.seat_effect[n];
       nullBars(document.getElementById(`f-seat-${n}`), {
-        height: 180, legend: n === "3",
+        height: 180, legend: n === seatNs[0],
         bars: se.seats.map((b) => ({ label: ord(b.seat), value: b.wins, expected: b.expected, lo: b.lo, hi: b.hi,
           tip: `${b.wins} wins, ${num(b.expected, 1)} expected; chance range ${b.lo} to ${b.hi}` })),
       });

@@ -175,6 +175,11 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 tbody tr:last-child td { border-bottom: 0; }
 tbody tr:hover td { background: var(--wash); }
 .sub { color: var(--muted); font-size: 13px; }
+/* Seat tables: a header row per table size, and an "Everyone" row under the players */
+tr.seat-size th { padding-top: 18px; color: var(--ink); }
+tbody:first-of-type tr.seat-size th { padding-top: 6px; }
+tr.seat-size th .sub { text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 6px; }
+tr.seat-all td { border-top: 1px solid var(--ink); font-weight: 600; }
 
 /* Leaderboard */
 .board td.rank { width: 1%; color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 600; }

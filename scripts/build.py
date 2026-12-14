@@ -527,7 +527,7 @@ def compute(players_doc, games, number_of, name_mode="usernames", replays=None, 
             c["wins"] += won
             c["vp"].append(r["vp"])
             if r.get("seat") is not None:
-                s = by_seat[pid][r["seat"]]
+                s = by_seat[pid][(n, r["seat"])]
                 s["games"] += 1
                 s["wins"] += won
                 s["finish"].append(rank)
@@ -695,10 +695,13 @@ def compute(players_doc, games, number_of, name_mode="usernames", replays=None, 
                     "avg_vp": r3(mean(v["vp"])), "beat_rate": r3(mean(v["beat"]))}
                 for k, v in sorted(by_exp[pid].items(), key=lambda kv: -kv[1]["games"])
             },
-            "by_seat": {
-                str(k): {"games": v["games"], "wins": v["wins"],
-                         "win_rate": r3(v["wins"] / v["games"]), "avg_rank": r3(mean(v["finish"]))}
-                for k, v in sorted(by_seat[pid].items())
+            "by_seat": {  # table size (seats, bots included) -> seat -> record
+                str(size): {
+                    str(seat): {"games": v["games"], "wins": v["wins"],
+                                "win_rate": r3(v["wins"] / v["games"]), "avg_rank": r3(mean(v["finish"]))}
+                    for (n_, seat), v in sorted(by_seat[pid].items()) if n_ == size
+                }
+                for size in sorted({n_ for n_, _ in by_seat[pid]})
             },
             "production": {
                 "games": len(a["production"]),
