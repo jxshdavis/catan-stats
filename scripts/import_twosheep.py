@@ -167,7 +167,7 @@ def to_game(rec, owner, tz):
         "settings": {"vp_to_win": opts.get("wVPA") or 10, "expansion": expansion, "scenario": scenario, "notes": ""},
         "n_seats": n_seats,
         "turns": None,
-        "duration_seconds": None,
+        "duration_seconds": game_seconds(rec),
         "winner": ids[winners[0]],
         "players": rows,
         "dice": None,
@@ -175,6 +175,16 @@ def to_game(rec, owner, tz):
         "_started": started,
         "_map": code,
     }, None
+
+
+def game_seconds(rec):
+    """How long the game took: from TwoSheep's start time ('c', which is also when the summary was created) to the
+    summary's last save, which TwoSheep makes when the game ends. None when either is missing or they disagree."""
+    c, saved = (rec.get("fields") or {}).get("c"), rec.get("update_time")
+    if not isinstance(c, (int, float)) or not saved:
+        return None
+    secs = (datetime.fromisoformat(saved.replace("Z", "+00:00")) - datetime.fromtimestamp(c, tz=timezone.utc)).total_seconds()
+    return round(secs) if secs > 0 else None
 
 
 # ---------------------------------------------------------------------------
@@ -203,6 +213,9 @@ def fill(existing, new):
             changes.append(f"settings.{k} = {v}")
         elif es[k] != v:
             conflicts.append(f"settings.{k} is {es[k]}, TwoSheep says {v}")
+    if new.get("duration_seconds") is not None and existing.get("duration_seconds") is None:
+        put_after(existing, "duration_seconds", new["duration_seconds"], "turns")
+        changes.append(f"duration_seconds = {new['duration_seconds']}")
     rows = {r["player"]: r for r in existing["players"]}
     if new.get("n_seats") is not None and existing.get("n_seats") is None and len(existing["players"]) == new["n_seats"]:
         put_after(existing, "n_seats", new["n_seats"], "settings")
@@ -473,11 +486,20 @@ def events_entry(rec, seats):
             **({"dev_deck": rec["dev_deck"]} if "dev_deck" in rec else {}), **{k: rec[k] for k in EVENT_KEYS}}
 
 
+def boards_entry(rec, seats):
+    """data/boards.json entry: the board after setup and at the end (decoder v5), with each seat's player and
+    piece color. Hexes, corners and sides keep the decoder's coordinates; pieces keep 1-based seat numbers."""
+    return {"twosheep_id": rec["replay_id"], "seats": [seats[s]["player"] for s in sorted(seats)],
+            "colors": [rp["color"] for rp in sorted(rec["players"], key=lambda rp: rp["seat"])],
+            "start": rec["boards"]["start"], "end": rec["boards"]["end"]}
+
+
 def apply_replays(players_doc, games_doc, stats, report):
-    """Fill games from decoded replays. Returns the data/replays.json document and the
-    data/replay_events.json document (None when no replay has decoder v2 logs)."""
+    """Fill games from decoded replays. Returns the data/replays.json document, the
+    data/replay_events.json document (None when no replay has decoder v2 logs) and the
+    data/boards.json document (None when no replay has decoder v5 boards)."""
     owner = {acct: p["id"] for p in players_doc["players"] for acct in p.get("twosheep_accounts", [])}
-    entries, events = {}, {}
+    entries, events, boards = {}, {}, {}
     for game in games_doc["games"]:
         rec = stats.get(game.get("twosheep_id"))
         if rec is None:
@@ -493,12 +515,16 @@ def apply_replays(players_doc, games_doc, stats, report):
         entries[game["id"]] = replay_entry(rec, seats)
         if all(k in rec for k in EVENT_KEYS) and sorted(seats) == list(range(1, len(rec["players"]) + 1)):
             events[game["id"]] = events_entry(rec, seats)
+            if rec.get("boards"):
+                boards[game["id"]] = boards_entry(rec, seats)
     report["replays"] = len(entries)
     report["replay_events"] = len(events)
     doc = {"schema_version": 1, "source": "decoded TwoSheep replay files", "games": entries}
     ev = {"schema_version": 1, "source": "decoded TwoSheep replay files, decoder v2 per-action logs",
           "games": events} if events else None
-    return doc, ev
+    bd = {"schema_version": 1, "source": "decoded TwoSheep replay files, decoder v5 boards",
+          "games": boards} if boards else None
+    return doc, ev, bd
 
 
 def print_report(report, names):
@@ -625,7 +651,8 @@ def main(argv=None) -> int:
 
     report = plan(players_doc, games_doc, summaries, tz)
     replay_stats = load_replay_stats(args.replay_stats)
-    replays_doc, events_doc = apply_replays(players_doc, games_doc, replay_stats, report) if replay_stats else (None, None)
+    replays_doc, events_doc, boards_doc = (apply_replays(players_doc, games_doc, replay_stats, report)
+                                           if replay_stats else (None, None, None))
     print_report(report, {p["id"]: build.display_name(p) for p in players_doc["players"]})
     alias_changes = sync_aliases(players_doc, summaries, {g.get("twosheep_id") for g in games_doc["games"]})
     if alias_changes:
@@ -651,6 +678,10 @@ def main(argv=None) -> int:
         events_path = args.data / "replay_events.json"
         events_path.write_text(build.events_text(events_doc), encoding="utf-8")
         written.append(events_path)
+    if boards_doc is not None:
+        boards_path = args.data / "boards.json"
+        boards_path.write_text(build.boards_text(boards_doc), encoding="utf-8")
+        written.append(boards_path)
     if alias_changes:
         players_path = args.data / "players.json"
         players_path.write_text(players_text(players_doc), encoding="utf-8")

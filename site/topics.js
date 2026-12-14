@@ -208,7 +208,7 @@
           if (!r.games || (r.wins >= r.lo && r.wins <= r.hi)) continue;
           out.push(`${nm(c, p)} won ${r.wins > r.hi ? "more" : "fewer"} than luck explains ${label}: ${r.wins} of ${r.games} against ${c.num(r.typical, 1)} typical.`);
         }
-        const gloss = "On dice below par (fewer cards than their buildings should average)";
+        const gloss = "On dice colder than the rest of the table's (fewer cards per expected card than the other seats)";
         return { tag: "explore",
           head: top > 0 ? `${join(lead.map((p) => nm(c, p)))} ${lead.length > 1 ? "do" : "does"} best on cold dice` : "Nobody beats the table on cold dice",
           text: (top > 0 ? `${gloss}, ${join(lead.map(each))}.` : `${gloss}, ${nm(c, lead[0])} came closest: ${each(lead[0]).replace(/^\S+ /, "")}.`)

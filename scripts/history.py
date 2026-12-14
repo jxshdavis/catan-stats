@@ -308,6 +308,20 @@ def luck_rel(n, p):
     return (r["resources_from_dice"] - r["expected_from_dice"]) / r["expected_from_dice"]
 
 
+def luck_vs_table(n, p):
+    """Dice luck against the table, as the Luck page's "Winning on cold dice" measures it (insights.cold_dice):
+    p's cards from dice over par, divided by the same ratio pooled over every other seat with replay numbers, minus
+    1. Below 0 means p's dice ran colder than the rest of the table's: cold dice."""
+    ps = RP[gid_of(n)]["players"]
+    rest = [r for q, r in ps.items() if q != p and r.get("expected_from_dice")]
+    table = sum(r["resources_from_dice"] for r in rest) / sum(r["expected_from_dice"] for r in rest)
+    return ps[p]["resources_from_dice"] / ps[p]["expected_from_dice"] / table - 1
+
+
+def cold(n, p):
+    return luck_vs_table(n, p) < -1e-9
+
+
 def luck_rank(n, p):
     """1 = the luckiest person at the table (dice paid most above expectation)."""
     me = luck(n, p)
@@ -1655,36 +1669,40 @@ def beat_ms_needed_good_dice(asof):
     p = "ms"
     b = Beat("ms-needed-good-dice", n, "analysis", "full")
     before = own(p, 1, n - 1)
-    below = [k for k in before if luck(k, p) < 0]
-    above = [k for k in before if luck(k, p) >= 0]
+    below = [k for k in before if cold(k, p)]
+    above = [k for k in before if not cold(k, p)]
     wb, wab = sum(W(k) == p for k in below), sum(W(k) == p for k in above)
-    b.need(wb == 0 and wab > 0, "MS had never won on below-par dice before")
-    b.need(W(n) == p and luck(n, p) < 0 and luck_rank(n, p) == len(ppl(n)), "MS wins on the worst dice at the table")
-    rel = luck_rel(n, p)
-    b.need(all(luck_rel(k, W(k)) > rel for k in range(1, n) if W(k) in RP[gid_of(k)]["players"]),
-           "the worst relative dice of any winner yet")
-    allb = [k for k in own(p, 1, asof) if luck(k, p) < 0]
+    b.need(wb <= 1 and wab >= 5, "MS had won at most once on dice colder than the table's, and often on the rest")
+    b.need(W(n) == p and cold(n, p) and luck_rank(n, p) == len(ppl(n)), "MS wins on the worst dice at the table")
+    rel = luck_vs_table(n, p)
+    allb = [k for k in own(p, 1, asof) if cold(k, p)]
     won = [k for k in allb if W(k) == p]
+    once = [k for k in below if W(k) == p]
     b.focus = [p]
     b.headline = f"{T(p)} needed good dice, until now"
-    b.body = (f"Before this game, {T(p)} had won {b.i(wab, 'MS wins at or above par')} of the "
-              f"{b.i(len(above), 'MS games at or above par')} games in which {Ts(p)} dice paid at or above expectation, "
-              f"and none of the {b.i(len(below), 'MS games below par')} in which they paid below it. Here {T(p)} wins with "
-              f"dice {b.pc(-100 * rel, 'dice luck / expected, negated')} short of expectation, the worst at the table and "
-              f"the worst, relative to expectation, of any winner yet. {asof_lead(b, asof)}, {T(p)} has won "
-              f"{b.i(len(won), 'MS below-par wins, all games')} below-par games in {b.i(len(allb), 'MS below-par games, all')}: "
+    prior = (f"only {b.i(1, 'MS wins on colder dice before')} of the {b.i(len(below), 'MS games, dice colder than the table')} "
+             f"in which they paid worse, game {b.i(once[0], 'game')}, by "
+             f"{b.pc(-100 * luck_vs_table(once[0], p), 'dice against the table, negated')}" if once else
+             f"none of the {b.i(len(below), 'MS games, dice colder than the table')} in which they paid worse")
+    b.body = (f"Before this game, {T(p)} had won {b.i(wab, 'MS wins, dice level with the table or better')} of the "
+              f"{b.i(len(above), 'MS games, dice level with the table or better')} games in which {Ts(p)} dice paid as "
+              f"well as the rest of the table's or better, each against expectation, and {prior}. Here {T(p)} wins with "
+              f"dice {b.pc(-100 * rel, 'dice against the table, negated')} colder than the rest of the table's, the "
+              f"worst at the table. {asof_lead(b, asof)}, {T(p)} has won "
+              f"{b.i(len(won), 'MS wins on dice colder than the table, all games')} of the "
+              f"{b.i(len(allb), 'MS games on dice colder than the table, all')} games on dice colder than the table's: "
               f"{and_list([b.i(k, 'game') for k in won])}.")
-    # One dot per game MS had played before this one, in order, split by whether the dice paid at least what was
-    # expected; filled = won. Game n is added at the end of the below-par row and ringed.
+    # One dot per game MS had played before this one, in order, split by whether the dice paid as well as the rest
+    # of the table's (each against expectation); filled = won. Game n is added at the end of the cold row and ringed.
     b.set_chart("par_strip", 320, 84, {
         "pid": p,
-        "rows": [{"label": "Dice at or above par", "games": [{"n": k, "won": W(k) == p} for k in above],
+        "rows": [{"label": "Dice as good as the table's or better", "games": [{"n": k, "won": W(k) == p} for k in above],
                   "text": f"won {wab} of {len(above)}"},
-                 {"label": "Dice below par", "games": [{"n": k, "won": W(k) == p} for k in below],
+                 {"label": "Dice colder than the table's", "games": [{"n": k, "won": W(k) == p} for k in below],
                   "text": f"won {wb} of {len(below)}"}],
         "mark": {"row": 1, "n": n, "won": True, "text": f"game {n}, {chart_signed(100 * rel, 1)}%"}},
         n, f"{Ts(p)} {len(before)} games through game {n - 1}, in order; filled dots are wins. "
-           f"Ringed: game {n}, won with the dice {fmt_dec(-100 * rel, 1)}% short.")
+           f"Ringed: game {n}, won with the dice {fmt_dec(-100 * rel, 1)}% colder than the rest of the table's.")
     return b
 
 
@@ -1917,7 +1935,7 @@ def beat_dh_retakes_the_top(asof):
     p = "dh"
     b = Beat("dh-retakes-the-top", n, "player", "full")
     s = story(n)
-    b.need(W(n) == p and s["deficit"] > 0 and luck(n, p) < 0, "DH wins from behind on bad dice")
+    b.need(W(n) == p and s["deficit"] > 0 and luck(n, p) < 0 and cold(n, p), "DH wins from behind on bad dice")
     b.need(lb[n][0] == p and lb[n - 1][0] != p, "DH takes back #1")
     rival = elig_at[n][1][0]
     mine = own(p, 1, n)
@@ -1957,7 +1975,8 @@ def beat_dh_retakes_the_top(asof):
     tail = (f", and has won {ftxt} games in which {T(p)} was first on the board to three quarters of the way to the "
             f"target." if ftxt else ".")
     b.body = (f"{T(p)} comes back from {b.i(s['deficit'], 'stories.deficit')} down, on dice "
-              f"{b.f(-luck(n, p), 1, 'dice luck, negated')} cards short of expectation, to win {b.score(n)} and take "
+              f"{b.f(-luck(n, p), 1, 'dice luck, negated')} cards short of expectation and colder than the rest of the "
+              f"table's, to win {b.score(n)} and take "
               f"back leaderboard #{b.i(1, 'rank')} at {b.sg(total, 'standing_history WAE')}, ahead of {T(rival)} at "
               f"{b.sg(sh(rival, n)[0], 'standing_history WAE')}. {lead} was built {when}: {b.i(w1, 'DH wins, first block')} "
               f"wins in {Ts(p)} first {b.i(len(g1), 'DH games, first block')} games "

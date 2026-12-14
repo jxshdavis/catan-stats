@@ -1,22 +1,24 @@
 /* Winning on cold dice (Luck page): one strip of dots per player, every decoded game in order, split by whether
-   their dice paid at or above par or below it. A filled dot is a win. The same picture as the History tab's
-   "needed good dice" beat, for everyone.
+   their dice paid as well as the rest of the table's or worse (each seat measured against its own par). A filled
+   dot is a win. Like the History tab's "needed good dice" beat, which compares with par instead.
    Data: views[view].insights.cold_dice (scripts/insights.py cold_dice). */
 (function () {
   "use strict";
 
   Object.assign(window.METHODS, {
-    cold_dice: `<p><b>Par</b> is the number of cards a player's settlements and cities would have produced from the dice with average rolls, the expected count in "Dice luck: actual against expected": before every roll, each settlement adds 1 and each city 2 times the chance of each touching hex's number, skipping the hex under the robber. A game is on <b>cold dice</b> when the player got fewer cards from dice than that.</p>
-      <p><b>Typical</b> is how many of those games the player would win at everyone else's rate: each game counts the share of games that all other seats in this view (guests and bots included) won on the same kind of dice, cold or at par, at the same table size. Cold dice lower everyone's chances, so this is a fairer yardstick than one win in n.</p>
+    cold_dice: `<p><b>Par</b> is the number of cards a player's settlements and cities would have produced from the dice with average rolls, the expected count in "Dice luck: actual against expected": before every roll, each settlement adds 1 and each city 2 times the chance of each touching hex's number, skipping the hex under the robber. A player's <b>dice luck</b> in a game is their cards from dice divided by their par.</p>
+      <p>Everyone at the table shares the same rolls, so in some games every seat is below par. Cold dice is therefore measured <b>against the table</b>: a game is on <b>cold dice</b> for a player when their dice luck is lower than the rest of the table's, which is the other seats' cards from dice divided by their combined par (guests and bots included). Level with the table or better counts as good dice. The percentage on each dot is how far the player's dice luck was from the rest of the table's.</p>
+      <p><b>Typical</b> is how many of those games the player would win at everyone else's rate: each game counts the share of games that all other seats in this view (guests and bots included) won on the same kind of dice, colder than their table or not, at the same table size. Cold dice lower everyone's chances, so this is a fairer yardstick than one win in n.</p>
       <p>The <b>range luck covers</b> is where the number of wins lands 95% of the time if each game is won at its typical chance. Wins outside it are more, or fewer, than luck explains.</p>
       <p>This question was asked after the History tab showed one player who had never won on cold dice, so it is exploratory. With every player compared in every view, some will land outside the range by luck alone.</p>`,
   });
 
-  // How far a game's dice were from par. The side comes from the game's row, never from the sign of a rounded number.
+  // How far a game's dice luck was from the rest of the table's. The side comes from the game's row, never from the
+  // sign of a rounded number.
   const parText = (g) => {
-    const x = Math.abs(g.pct), side = g.cold ? "below" : "above";
-    if (!g.cold && x === 0) return "at par";
-    return x < 0.01 ? `less than 1% ${side} par` : `${Math.round(x * 100)}% ${side} par`;
+    const x = Math.abs(g.pct), side = g.cold ? "colder" : "hotter";
+    if (!g.cold && x === 0) return "level with the table";
+    return x < 0.01 ? `less than 1% ${side} than the table` : `${Math.round(x * 100)}% ${side} than the table`;
   };
   const delta = (ctx, r, label) => {
     if (!r.games) return `${label}, no games yet.`;
@@ -38,8 +40,8 @@
         <div class="cd-dots" aria-hidden="true">${dots(cold)}</div>`;
     return `<div class="cd-card" style="--c:${ctx.color(pid)}">
         <div class="cd-head">${ctx.who(pid)}</div>
-        ${row(false, "Dice at or above par", r.par)}
-        ${row(true, "Dice below par", r.cold)}
+        ${row(false, "Dice as good as the table's or better", r.par)}
+        ${row(true, "Dice colder than the table's", r.cold)}
         <p class="cd-foot">${delta(ctx, r.cold, "On cold dice")} ${delta(ctx, r.par, "With good dice")}</p>
       </div>`;
   }
@@ -68,10 +70,10 @@
       });
       return `<section class="block">
         <h2>Winning on cold dice ${ctx.info("cold_dice", "Winning on cold dice")}</h2>
-        <p class="note"><b>How to read:</b> one dot per game, oldest first. Each player's top row is the games where their dice paid at least par: the cards their settlements and cities should produce with average rolls. The bottom row is the games where the dice paid less, cold dice. A filled dot is a win and a ring is a loss. Typical is how many of those games they would win at the rate everyone else wins on the same kind of dice, at the same table size; cold dice make everyone win less. Point at a dot to see the game (tap it on a phone), and click it (tap again) to open the game. Best on cold dice first; players with at least ${cd.min_games} decoded games.</p>
+        <p class="note"><b>How to read:</b> one dot per game, oldest first. Each game compares a player's dice with the rest of the table's, each against their own par (the cards their settlements and cities should produce with average rolls), so a game where everyone ran cold only counts as cold for the players who ran colder than the others. Each player's top row is the games where their dice did as well as the table's or better; the bottom row is the games where they did worse, cold dice. A filled dot is a win and a ring is a loss. Typical is how many of those games they would win at the rate everyone else wins on the same kind of dice, at the same table size; cold dice make everyone win less. Point at a dot to see the game (tap it on a phone), and click it (tap again) to open the game. Best on cold dice first; players with at least ${cd.min_games} decoded games.</p>
         <div class="cd-grid" id="cd-grid">${order.map((id) => card(ctx, id, cd.players[id], gi)).join("")}</div>
         ${ctx.tableView([{ label: "Player" }, { label: "Cold games", num: 1 }, { label: "Cold wins", num: 1 }, { label: "Cold typical", num: 1 },
-          { label: "Par games", num: 1 }, { label: "Par wins", num: 1 }, { label: "Par typical", num: 1 }, { label: "Games won on cold dice" }], rows, "Show as table, with links to the cold-dice wins")}
+          { label: "Other games", num: 1 }, { label: "Other wins", num: 1 }, { label: "Other typical", num: 1 }, { label: "Games won on cold dice" }], rows, "Show as table, with links to the cold-dice wins")}
       </section>`;
     },
     draw(ctx) {

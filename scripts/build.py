@@ -32,7 +32,7 @@ import widget  # noqa: E402  (the phone widget's small data file)
 # for a result stored once at stats.json[KEY] (all games), and may have compute_view(games, replays,
 # events, ctx, all_result) for a per-view result at views[view][KEY]. ctx is built in compute_views.
 MODULES = []
-for _name in ("momentum", "robber", "classes", "resources", "threat", "devcards"):  # devcards reuses threat's scores
+for _name in ("momentum", "robber", "classes", "resources", "threat", "devcards", "pace"):  # devcards reuses threat's scores
     try:
         MODULES.append(__import__(_name))
     except ModuleNotFoundError as _e:
@@ -231,6 +231,10 @@ def validate(players_doc, games_doc, replays_doc=None):
             if dc and set(dc) - set(DEV_CARDS):
                 errors.append(f"{where}: {r['player']}: unknown dev card keys {sorted(set(dc) - set(DEV_CARDS))}")
 
+        secs = g.get("duration_seconds")
+        if secs is not None and (not isinstance(secs, (int, float)) or isinstance(secs, bool) or secs <= 0):
+            errors.append(f"{where}: duration_seconds must be a positive number of seconds or null")
+
         dice = (g.get("dice") or {}).get("counts")
         if dice:
             if set(dice) != {str(s) for s in DICE_FACES}:
@@ -288,6 +292,17 @@ def events_text(doc) -> str:
                 parts.append(f"      {line(k)}: [\n" + ",\n".join(f"        {line(x)}" for x in v) + "\n      ]")
             else:
                 parts.append(f"      {line(k)}: {line(v)}")
+        out.append(f"    {line(gid)}: {{\n" + ",\n".join(parts) + "\n    }" + ("," if i < len(games) - 1 else ""))
+    return "\n".join(out + ["  }", "}"]) + "\n"
+
+
+def boards_text(doc) -> str:
+    """boards.json with one line per board, so a new game is a few added lines in the diff."""
+    line = lambda v: json.dumps(v, ensure_ascii=False, separators=(",", ":"))
+    out = ["{", f'  "schema_version": {line(doc["schema_version"])},', f'  "source": {line(doc["source"])},', '  "games": {']
+    games = list(doc["games"].items())
+    for i, (gid, g) in enumerate(games):
+        parts = [f"      {line(k)}: {line(v)}" for k, v in g.items()]
         out.append(f"    {line(gid)}: {{\n" + ",\n".join(parts) + "\n    }" + ("," if i < len(games) - 1 else ""))
     return "\n".join(out + ["  }", "}"]) + "\n"
 
@@ -596,6 +611,9 @@ def compute(players_doc, games, number_of, name_mode="usernames", replays=None, 
             "platform": g.get("platform"),
             "twosheep_id": g.get("twosheep_id"),
             "turns": g.get("turns"),
+            # Whole-table time only: TwoSheep doesn't record when each move was made (scripts/pace.py).
+            "duration_seconds": g.get("duration_seconds"),
+            "seconds_per_turn": r3(g["duration_seconds"] / g["turns"]) if g.get("duration_seconds") and g.get("turns") else None,
             "vp_to_win": (g.get("settings") or {}).get("vp_to_win"),
             "expansion": expansion_of(g),
             "scenario": (g.get("settings") or {}).get("scenario"),
@@ -881,6 +899,18 @@ def add_widget(stats, out_dir, site_dir=SITE):
     return doc
 
 
+def add_boards(data_dir, out_dir, game_ids):
+    """Write data/boards.js for the board diagrams on game pages (site/board.js): data/boards.json's games, as
+    a script the page loads only when a game page opens, so it also works from disk. Boards for games no longer
+    in games.json are dropped. Returns the number of games with boards."""
+    path = data_dir / "boards.json"
+    games = load_json(path).get("games", {}) if path.exists() else {}
+    games = {gid: b for gid, b in games.items() if gid in game_ids}
+    (out_dir / "data" / "boards.js").write_text(
+        "window.CATAN_BOARDS = " + json.dumps(games, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+    return len(games)
+
+
 HISTORY_SCRIPT = Path(__file__).resolve().parent / "history.py"
 
 
@@ -972,6 +1002,7 @@ def build(check_only=False, data_dir=DATA, out_dir=DIST, write_recaps=False):
     add_widget(stats, out_dir)
     add_history(data_dir, out_dir)
     add_wrapped(data_dir, out_dir)
+    add_boards(data_dir, out_dir, {g["id"] for g in games_doc.get("games", [])})
     print(f"built {out_dir.name}/ from {n} games")
     return 0
 

@@ -217,8 +217,9 @@ class DiceTest(unittest.TestCase):
 
 
 def dice_games(n_games):
-    """ana wins every game where ana's dice pay at or above par and none below; ben's dice are always exactly par
-    and ben wins the rest. guest-1 and bot-1 always run cold and never win."""
+    """ana's dice alternate between 10% under and 10% over par, and ana wins exactly the games where they are over;
+    ben, guest-1 and bot-1 are always exactly at par, and ben wins the rest. Against the table, ana is cold in the
+    odd games and the other three are cold in the even ones."""
     games, replays = [], {}
     for k in range(n_games):
         cold = k % 2 == 1
@@ -230,8 +231,8 @@ def dice_games(n_games):
         replays[gid] = {"players": {
             "ana": {"resources_from_dice": 40 if cold else 50, "expected_from_dice": 45.0},
             "ben": {"resources_from_dice": 45, "expected_from_dice": 45.0},
-            "guest-1": {"resources_from_dice": 30, "expected_from_dice": 45.0},
-            "bot-1": {"resources_from_dice": 30, "expected_from_dice": 45.0}}}
+            "guest-1": {"resources_from_dice": 45, "expected_from_dice": 45.0},
+            "bot-1": {"resources_from_dice": 45, "expected_from_dice": 45.0}}}
     return games, replays
 
 
@@ -241,22 +242,37 @@ class ColdDiceTest(unittest.TestCase):
         a = insights.cold_dice(games, reps, ["ana", "ben", "cal"], build.is_anon, 10)["players"]["ana"]
         self.assertEqual((a["cold"]["games"], a["cold"]["wins"]), (10, 0))
         self.assertEqual((a["par"]["games"], a["par"]["wins"]), (10, 10))
-        # Everyone else on cold dice (guest and bot, 40 seats) never won, so a cold game is typically won 0 times;
-        # everyone else at or above par (ben, 20 seats at 4 players) won 10 of 20.
+        # Everyone else on cold dice (ben, guest and bot in the even games, 30 seats) never won, so a cold game is
+        # typically won 0 times; everyone else at or above the table (the odd games, 30 seats) won 10 of 30.
         self.assertEqual(a["cold"]["typical"], 0)
-        self.assertEqual(a["par"]["typical"], 5)
+        self.assertAlmostEqual(a["par"]["typical"], 10 / 3, places=3)
         self.assertEqual((a["cold"]["lo"], a["cold"]["hi"]), (0, 0))
-        self.assertLess(a["par"]["hi"], 10)  # ten par wins is beyond what luck covers around 5
+        self.assertLess(a["par"]["hi"], 10)  # ten wins is beyond what luck covers around 3.3
         self.assertEqual([g["cold"] for g in a["games"][:3]], [False, True, False])
-        self.assertAlmostEqual(a["games"][1]["pct"], round(-5 / 45, 4))
+        self.assertAlmostEqual(a["games"][1]["pct"], round(40 / 45 - 1, 4))  # the rest of the table was at par
+        b = insights.cold_dice(games, reps, ["ben"], build.is_anon, 10)["players"]["ben"]
+        self.assertEqual([g["cold"] for g in b["games"][:2]], [True, False])  # at par, but below a hot table
 
-    def test_exactly_par_is_not_cold_and_guards(self):
+    def test_cold_is_relative_to_the_table(self):
+        """A game where every seat is under par: only the seats under the rest of the table are cold."""
+        g = {"id": "g", "date": "2026-01-01", "winner": "ana",
+             "players": [{"player": p, "seat": i + 1, "vp": 10 if p == "ana" else 6} for i, p in enumerate(["ana", "ben", "cal"])]}
+        reps = {"g": {"players": {"ana": {"resources_from_dice": 42, "expected_from_dice": 45.0},
+                                  "ben": {"resources_from_dice": 36, "expected_from_dice": 45.0},
+                                  "cal": {"resources_from_dice": 36, "expected_from_dice": 45.0}}}}
+        out = insights.cold_dice([g], reps, ["ana", "ben", "cal"], build.is_anon, 1)["players"]
+        self.assertEqual({p: out[p]["games"][0]["cold"] for p in out}, {"ana": False, "ben": True, "cal": True})
+        self.assertAlmostEqual(out["ana"]["games"][0]["pct"], round(42 / 36 - 1, 4))
+        self.assertEqual(out["ana"]["cold"]["games"], 0)
+        self.assertIsNone(out["ana"]["cold"]["rate"])
+        self.assertEqual((out["ana"]["cold"]["typical"], out["ana"]["cold"]["lo"], out["ana"]["cold"]["hi"]), (0, 0, 0))
+
+    def test_level_with_the_table_is_not_cold_and_guards(self):
         games, reps = dice_games(20)
+        for r in reps.values():
+            r["players"]["ana"]["resources_from_dice"] = 45
         out = insights.cold_dice(games, reps, ["ana", "ben", "cal"], build.is_anon, 10)["players"]
-        b = out["ben"]
-        self.assertEqual(b["cold"]["games"], 0)  # dice exactly at expectation count as par
-        self.assertIsNone(b["cold"]["rate"])
-        self.assertEqual((b["cold"]["typical"], b["cold"]["lo"], b["cold"]["hi"]), (0, 0, 0))
+        self.assertEqual(out["ben"]["cold"]["games"], 0)  # everyone level: nobody is cold
         self.assertNotIn("cal", out)  # never played
         self.assertEqual(insights.cold_dice(games[:9], reps, ["ana"], build.is_anon, 10)["players"], {})
 

@@ -1,0 +1,41 @@
+/* Board diagrams in the game summary (site/board.js). Resource fills are the site's resource colors
+   (resources.css); gold, desert and fog match the History tab's tiles. */
+:root {
+  /* Hexes are the resource colors toned down toward the page, so the pieces stand out on them. */
+  --bd-mute: 62%;
+  --bd-wood: color-mix(in srgb, var(--res-wood) var(--bd-mute), var(--surface));
+  --bd-brick: color-mix(in srgb, var(--res-brick) var(--bd-mute), var(--surface));
+  --bd-sheep: color-mix(in srgb, var(--res-sheep) var(--bd-mute), var(--surface));
+  --bd-wheat: color-mix(in srgb, var(--res-wheat) var(--bd-mute), var(--surface));
+  --bd-ore: color-mix(in srgb, var(--res-ore) var(--bd-mute), var(--surface));
+  --bd-gold: color-mix(in srgb, #c9a227 var(--bd-mute), var(--surface));
+  --bd-desert: #e3dccb; --bd-fog: #cfccc4;
+  --bd-hot: #b8473f;
+  --bd-outline: #1d1b19;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) { --bd-mute: 55%; --bd-gold: color-mix(in srgb, #e0bf4a var(--bd-mute), var(--surface)); --bd-desert: #4a4639; --bd-fog: #353431; --bd-hot: #cf5548; }
+}
+:root[data-theme="dark"] { --bd-mute: 55%; --bd-gold: color-mix(in srgb, #e0bf4a var(--bd-mute), var(--surface)); --bd-desert: #4a4639; --bd-fog: #353431; --bd-hot: #cf5548; }
+
+.bd-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 32px; border-top: 1px solid var(--ink); padding-top: 12px; }
+@media (min-width: 720px) { .bd-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.bd-fig { margin: 0; }
+.bd-fig figcaption { font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
+.bd-svg { display: block; width: 100%; height: auto; max-height: 340px; }
+.bd-hex { stroke: none; }
+/* Gold is close to wheat in color, so it also gets an outline, in the key too. */
+.bd-hex.bd-gold { stroke: var(--ink); stroke-width: 0.07; }
+.legend .sw.bd-sw-gold { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.bd-tok { fill: var(--surface); }
+.bd-num { font: 600 0.4px/1 Inter, system-ui, sans-serif; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.bd-num.hot { fill: var(--bd-hot); font-weight: 750; }
+/* Roads and pieces get a dark outline, so light colors (white, yellow) hold up on any hex. */
+.bd-edge-bg { stroke: var(--bd-outline); stroke-width: 0.25; stroke-linecap: round; }
+.bd-edge { stroke-width: 0.15; stroke-linecap: round; }
+.bd-edge.ship { stroke-dasharray: 0.16 0.1; stroke-linecap: butt; }
+.bd-piece { stroke: var(--bd-outline); stroke-width: 0.06; stroke-linejoin: round; }
+.bd-robber { fill: var(--ink); }
+.bd-key { margin: 10px 0 0; }
+.bd-key + .bd-key { margin-top: 4px; }
+.bd-note { color: var(--muted); }

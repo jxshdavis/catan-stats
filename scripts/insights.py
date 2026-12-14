@@ -740,23 +740,32 @@ def win_band(ps, level=statlib.LEVEL):
 
 
 def cold_dice(games, replays, pids, is_anon, min_games):
-    """Per player, every decoded game in order with whether they won and whether their dice paid below par:
-    fewer cards from dice than their settlements and cities would produce with average rolls (the same expected
-    count as "Dice luck: actual against expected"). For games on cold dice and games at or above par separately:
-    wins, and the typical number of wins, which gives each game the win rate everyone else in these games had on
-    the same kind of dice at the same table size (guests and bots included, this player left out). The band is the
-    range of wins luck alone covers 95% of the time around that typical number. Group members (never guests or
-    bots) with min_games or more."""
+    """Per player, every decoded game in order with whether they won and whether their dice ran cold. Cold is
+    relative to the table, because everyone shares the same rolls and in some games every seat is below par: a
+    seat's dice luck is its cards from dice over par (what its settlements and cities would produce with average
+    rolls, the expected count of "Dice luck: actual against expected"), and the seat is on cold dice when that is
+    lower than the same ratio pooled over the other seats in the game (their cards over their par). pct is how far
+    the seat's ratio is from the others', as a fraction (-0.1 = 10% fewer cards per expected card than the rest of
+    the table). The "par" part of the output is the games at or above the table. For games on cold dice and the rest
+    separately: wins, and the typical number of wins, which gives each game the win rate everyone else in these
+    games had on the same kind of dice at the same table size (guests and bots included, this player left out). The
+    band is the range of wins luck alone covers 95% of the time around that typical number. Group members (never
+    guests or bots) with min_games or more."""
     seats = []
     for g in games:
         sts = (replays.get(g["id"]) or {}).get("players") or {}
-        for r in g["players"]:
-            st = sts.get(r["player"])
-            if not st or not st.get("expected_from_dice"):
+        have = [(r["player"], sts[r["player"]]) for r in g["players"]
+                if sts.get(r["player"]) and sts[r["player"]].get("expected_from_dice")]
+        for pid, st in have:
+            rest = [o for q, o in have if q != pid]
+            rest_exp = sum(o["expected_from_dice"] for o in rest)
+            if not rest_exp:
                 continue
-            luck = st["resources_from_dice"] - st["expected_from_dice"]
-            seats.append({"pid": r["player"], "id": g["id"], "n": len(g["players"]), "won": g["winner"] == r["player"],
-                          "cold": luck < 0, "pct": r4(luck / st["expected_from_dice"])})
+            mine = st["resources_from_dice"] / st["expected_from_dice"]
+            table = sum(o["resources_from_dice"] for o in rest) / rest_exp
+            rel = mine / table - 1 if table else 0.0
+            seats.append({"pid": pid, "id": g["id"], "n": len(g["players"]), "won": g["winner"] == pid,
+                          "cold": rel < -1e-9, "pct": r4(rel)})
     out = {}
     for pid in pids:
         if is_anon(pid):

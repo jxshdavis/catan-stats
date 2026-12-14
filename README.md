@@ -42,7 +42,9 @@ The importer:
 - imports each game once, keyed on `twosheep_id`, so re-running is safe;
 - links a hand-entered game to its replay when the players and VP match within a day, then fills only empty fields (seats, colors, VP target, scenario). Anything that disagrees is listed as a conflict and left alone;
 - adds any new TwoSheep names to each player's `aliases`;
+- records each game's length (`duration_seconds`);
 - names maps from TwoSheep's game mode list (`TWOSHEEP_MAPS` in `scripts/import_twosheep.py`) and lists any number it doesn't know;
+- writes the board after setup and at the end of each game to `data/boards.json`;
 - sets turns, dice, resources from dice, dev cards bought and VP breakdown from the replay stats, replacing anything typed in from the end screen (the replay is checked against TwoSheep's result; screenshots were not), lists each value it replaced, and rewrites `data/replays.json` with the rest.
 
 `python scripts/import_twosheep.py --accounts` lists every account in the fetched games with the usernames it has used and whose it is. To add someone, put their hash in a player's `twosheep_accounts` and re-run the import: their old guest rows become theirs.
@@ -83,7 +85,7 @@ Add an entry to the `games` list in `data/games.json`, then build (or just push)
 }
 ```
 
-Only `id`, `date`, `winner`, and each player's `player` and `vp` are required. TwoSheep's turn time numbers are unreliable, so they aren't recorded. Everything else can be `null` or left out, and the site shows what's available.
+Only `id`, `date`, `winner`, and each player's `player` and `vp` are required. TwoSheep's per-player turn time numbers on the end screen are unreliable, so they aren't recorded; `duration_seconds` is the length of the whole game. Everything else can be `null` or left out, and the site shows what's available.
 
 ## Data reference
 
@@ -110,6 +112,7 @@ Only `id`, `date`, `winner`, and each player's `player` and `vp` are required. T
 | `settings.vp_to_win` | Target VP, which varies by scenario. TwoSheep leaves the default of 10 out of its summaries, so the importer fills 10 then. When missing, the winner's VP is used instead. |
 | `n_seats` | Number of seats in the game, bots included. Set by the importer; must equal the number of rows in `players`. |
 | `turns` | Turn count (number of rolls). |
+| `duration_seconds` | How long the game took, in seconds. Set by the importer: from TwoSheep's start time to when the finished game was saved. TwoSheep doesn't record when each move was made, so there is no time per player; seconds a turn is this over `turns`, for the whole table. |
 | `winner` | Player id of the winner. Must have the highest VP. |
 | `players[].player` | A player id from `players.json`, `guest-1`, `guest-2`, ... for someone outside the group, or `bot-1`, ... for a TwoSheep bot. A bot's `vp` is `null` until its replay is decoded, since TwoSheep's summary only scores humans. |
 | `players[].seat` | Turn order, 1 to n. Record it for everyone or for no one in a game. The end screen sorts by score, so note the order during the game. |
@@ -127,6 +130,10 @@ Written by the importer from decoded replays; don't edit it by hand. For each ga
 
 Also written by the importer, from the version 4 decoder: every game's per-action logs. `seats` maps seat 1, 2, ... to player ids (guests and bots too), and seats inside the logs are those numbers. `states` holds each seat's VP, VP cards held, hand size, production pips (total and under the robber), cards spent by category, trades, steals, robber blocks by placer, monopoly losses, discards, the title holders, each seat's longest route, its income dots by resource (gold separate), the port types it holds, and its reach (the dots on open settlement spots it could get to with at most 2 new roads or ships, with the gold part, a new island bonus and new port types among those spots listed separately) after every roll and every turn, change-point encoded (a row lists only what changed; `scripts/series.py` fills rows in). `roll_log` has the cards each roll owed every seat; `robber_events` every robber and pirate move with the legal hexes and who could be robbed; plus `trade_events`, `dev_events`, `discard_events`, `monopoly_events`, `opening_picks` (with every legal corner at each pick) and `vp_events` (every change in board VP or a title, then the final reveal of VP cards). The group agreed to publish all of it, hidden information included.
 
+### `data/boards.json`
+
+Also written by the importer: each game's board right after setup and at the end, drawn at the top of the game page. `seats` maps seat 1, 2, ... to player ids and `colors` gives each seat's piece color. `start` and `end` each list `hexes` (`[x, y, terrain, number]`, terrain 0 desert, 1 to 5 wood, brick, sheep, wheat, ore, 6 gold, 7 undiscovered fog; sea is left out), `robber` and `pirate` (`[x, y]` or null), `buildings` (`[x, y, z, seat, kind]`, kind 1 settlement, 2 city) and `routes` (`[x1, y1, z1, x2, y2, z2, seat, kind]`, kind 0 road, 1 ship). Hexes are cube coordinates with z = -x - y, drawn pointy-top with y as the row, as TwoSheep draws them; a corner's three coordinates add to 1 or 2. The build serves it as `dist/data/boards.js`, which a game page loads when it opens.
+
 The build stops with a clear message if, for example, a breakdown doesn't add up, the winner doesn't have the most VP, a player id is unknown, or `replays.json` doesn't match `games.json`.
 
 ## How the stats work
@@ -143,6 +150,7 @@ The site explains every model where it is shown: each statistic with a modeling 
 | `scripts/threat.py` | The threat index (a conditional logit of the eventual winner on what the table can see at each turn end: board VP, dice income with gold separate, reach with gold, a new island bonus and new ports in reach as their own signs, ports held, dev cards and resource cards in hand, closeness to Longest Road and Largest Army; each weight changes in a straight line with the stage of the game, the leader's board VP over the target; ridge-penalized, with the penalties fixed on 2026-11-26 by cross-validation (the docstring records how they were chosen and what else was tried); game-cluster sandwich intervals; cross-fitted over 5 folds of games so every game is scored by a model that never saw its winner; an equal-weights version and the constant-weight model it replaced as checks, the latter also on games added since the switch only), and the badges built on it: trading with the tyrant (ex ante and hindsight, conditioned on whose turn it is), Coward (robber moves that spare the top threat, against a threat-blind hex model and against the rest of the table) and Groveler (extra cards to the top threat per trade, against the table by role). Front end: `site/threat.js`. |
 | `scripts/story.py` | The story of each game as plain facts, built from the modules above: the label (comeback, close, blowout, solid), who held the sole lead and for how long, the turning points (lead changes, Longest Road and Largest Army changing hands, the play of the game, the finish) and up to three notes per player. Deterministic; the game page's summary is drawn from it. |
 | `scripts/recaps.py` | The short written recap at the top of each game page, by Claude (see Game recaps below). |
+| `scripts/pace.py` | How long games take: game length and seconds a turn overall, by table size and for the games each player sat in (pace against the usual for the table size), plus the longest and quickest games. Whole-table numbers only, since TwoSheep keeps no time per move. Front end: `site/pace.js` (the Games page's list view) and the game page's opening line. |
 | `scripts/momentum.py` | The board VP race, production engine, cumulative dice luck, dev card timeline, play of the game, the snowball test and its mechanism, production share by game stage, game-centered luck, luck-adjusted wins and where lucky cards leak. Pooled model fits are cached in `.cache/`. |
 
 Each topic module's front end is a script in `site/` that adds a page or page sections through `window.Pages` and `window.Hooks` (see the top of `site/app.js`); method notes are in `site/methods.js` and each module's script. `site/topics.js` then sorts those sections onto the topic pages (Openings, Luck, Robber, Trading, Winning) and gives each one its question, a one-line answer computed from `stats.json`, and a confidence tag; the Questions page and search are built from the same list. To add a section, write it in its module as before and add an entry to `SECTIONS` in `site/topics.js`.
@@ -155,6 +163,7 @@ Each topic module's front end is a script in `site/` that adds a page or page se
 - **Guests** count as seats (in n) and as opponents for beat rate, but get no stats, no ranking and no head-to-head entries.
 - **Bots** (TwoSheep's computer players) keep their seat. They count in n (expected wins use 1/n with n the number of seats) and as opponents for beat rate, but they are never listed.
 - **Win rate** has a 95% Wilson interval. **Expected wins** sums 1/n over games played. **Beat rate** is the share of opponents finished ahead of, so 3, 4 and 5 player games compare fairly.
+- **Cold dice** are measured against the table, since everyone shares the rolls and some games run cold for every seat: a player's dice luck is their cards from dice over their expected count, and a game is on cold dice when that is lower than the same ratio pooled over the other seats. The Luck page's "Winning on cold dice", the History tab and Catan Wrapped all use this.
 - **Dice** are compared to the 2d6 distribution with a chi-square test (10 degrees of freedom).
 - **Production index** is a player's resources from dice divided by the table average for that game.
 - **Dice luck** compares cards from dice with what a player's buildings would produce on average. Before each roll, every settlement adds 1 and every city 2 times the probability of each touching hex's number (dots / 36), skipping the robber's hex; the sum over the game is the expected count. The site shows actual / expected pooled over games, and the per-game difference.
@@ -218,7 +227,7 @@ Tapping the widget opens the site; on the medium and large sizes, tapping the la
 ## Project layout
 
 ```
-data/            players.json, games.json, replays.json, site.json (title, subtitle, and player_names: "initials" or "usernames")
+data/            players.json, games.json, replays.json, boards.json, site.json (title, subtitle, and player_names: "initials" or "usernames")
 scripts/build.py validation, stats, ranking; builds dist/
 scripts/fetch_twosheep.py   (local only, not in the repo) pulls game summaries and replay files into raw/
 scripts/twosheep_replay.py  (local only, not in the repo) replays each game into raw/twosheep/replay_stats/

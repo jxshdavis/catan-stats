@@ -13,7 +13,7 @@
   const Home = window.Home || { tonight: () => "", middle: () => "", awards: () => "", records: () => "", draw: () => {} };
   // What a page or hook gets to work with: the current view and the shared helpers.
   const ctx = () => ({ main, ROOT, S, P, VIEW, who, color, info, esc, num, pct, signed, fmtSigned, ord, fmtDate,
-    tableView, filterBar, gameLabel, mk, guardNote, tagKey, tagHtml, layoutWithRail, Charts: window.Charts, M });
+    tableView, filterBar, gameLabel, mk, guardNote, tagKey, tagHtml, layoutWithRail, fmtLength, Charts: window.Charts, M });
   const hooksHtml = (page, arg) => hookList(page).map((h) => (h.html ? h.html(ctx(), arg) || "" : "")).join("");
   const hooksDraw = (page, arg) => hookList(page).forEach((h) => h.draw && h.draw(ctx(), arg));
   const main = document.getElementById("main");
@@ -33,6 +33,20 @@
   };
   const fmtDate = (iso, opts) => new Date(iso + "T12:00:00").toLocaleDateString("en-US",
     opts || { month: "short", day: "numeric", year: "numeric" });
+  // Game length from seconds: "41 minutes", "1 hour 4 minutes".
+  const fmtLength = (secs) => {
+    const m = Math.round(secs / 60), h = Math.floor(m / 60), r = m % 60;
+    const mins = (k) => `${k} ${k === 1 ? "minute" : "minutes"}`;
+    return h ? `${h} ${h === 1 ? "hour" : "hours"}${r ? " " + mins(r) : ""}` : mins(m);
+  };
+  // One sentence on how long a game took, against the usual pace for its table size (scripts/pace.py).
+  const paceSentence = (g) => {
+    if (!g.duration_seconds) return "";
+    const seats = g.n_players, ref = (((ROOT.views.all.pace || {}).by_seats) || []).find((x) => x.seats === seats);
+    const spt = g.seconds_per_turn;
+    const vs = spt && ref && ref.games > 1 ? `, against a usual ${Math.round(ref.median_seconds_per_turn)} for ${seats} seats` : "";
+    return ` It took ${fmtLength(g.duration_seconds)}${spt ? `, about ${Math.round(spt)} seconds a turn${vs}` : ""}.`;
+  };
   // A value that rounds to zero gets no sign, so a tiny negative never shows as "−0.0".
   const signed = (x, d = 1) => { const a = Math.abs(x).toFixed(d); return (+a === 0 ? "" : x > 0 ? "+" : "−") + a; };
   const isGuest = (pid) => String(pid).startsWith("guest-");
@@ -279,11 +293,11 @@
       ${!inView ? `<p class="note">None of these are ${esc(viewLabel(VIEW))} games, so this shows all games that day.</p>` : ""}
       <section class="block">
         <div class="panel table-wrap"><table class="games-table">
-          <thead><tr><th>Game</th><th>Finishing order</th><th class="num hide-sm">Turns</th></tr></thead>
+          <thead><tr><th>Game</th><th>Finishing order</th><th class="num hide-sm">Turns</th><th class="num hide-sm">Length</th></tr></thead>
           <tbody>${gs.map((g) => `<tr>
             <td class="date"><a href="#/game/${encodeURIComponent(g.id)}">Game ${g.number}</a><div class="sub">${esc(g.type_label)}</div></td>
             <td><div class="order">${g.players.map((r) => `<span>${who(r.player).replace('class="who', `class="who${r.rank === 1 ? " win" : ""}`)} <span class="vp">${r.vp}</span></span>`).join("")}</div></td>
-            <td class="num hide-sm">${g.turns ?? ""}</td></tr>`).join("")}</tbody>
+            <td class="num hide-sm">${g.turns ?? ""}</td><td class="num hide-sm">${g.duration_seconds ? Math.round(g.duration_seconds / 60) + " min" : ""}</td></tr>`).join("")}</tbody>
         </table></div>
       </section>
       <nav class="day-nav">
@@ -792,13 +806,14 @@
         <div class="chart" id="dice-all"></div>
         ${tableView([{ label: "Roll" }, { label: "Rolled", num: true }, { label: "Expected", num: true }], Object.keys(d.counts).map((k) => [k, d.counts[k], num(d.expected[k])]))}</div>
       </section>` : ""}
+      ${hooksHtml("games-list")}
       <section class="block">
         <div class="panel table-wrap"><table class="games-table">
-          <thead><tr><th>Date</th><th>Finishing order</th><th class="num hide-sm">Turns</th></tr></thead>
+          <thead><tr><th>Date</th><th>Finishing order</th><th class="num hide-sm">Turns</th><th class="num hide-sm">Length</th></tr></thead>
           <tbody>${S.games.map((g) => `<tr>
             <td class="date"><a href="#/game/${encodeURIComponent(g.id)}">${fmtDate(g.date)}</a><div class="sub">Game ${g.number}, ${esc(g.type_label)}</div></td>
             <td>${orderLine(g)}</td>
-            <td class="num hide-sm">${g.turns ?? ""}</td></tr>`).join("")}</tbody>
+            <td class="num hide-sm">${g.turns ?? ""}</td><td class="num hide-sm">${g.duration_seconds ? Math.round(g.duration_seconds / 60) + " min" : ""}</td></tr>`).join("")}</tbody>
         </table></div>
       </section>`}`;
     main.querySelectorAll(".games-view [data-set]").forEach((b) => b.addEventListener("click", () => {
@@ -811,6 +826,7 @@
       if (again) again.focus({ preventScroll: true });
     }));
     if (d && mode === "list") diceChart(document.getElementById("dice-all"), d, "Dice roll counts across these games, with expected counts");
+    if (mode === "list") hooksDraw("games-list");
   }
 
   function gamePage(gid) {
@@ -859,7 +875,7 @@
     main.innerHTML = `
       <a class="back" href="#/games">Back to games</a>
       <h1>${fmtDate(g.date, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</h1>
-      <p class="lede">${who(winner.player)} won with ${winner.vp} VP${g.turns ? ` in ${g.turns} turns` : ""}. ${esc(g.type_label)}, ${g.n_bots ? `${g.n_players - g.n_bots} players and ${g.n_bots === 1 ? "a TwoSheep bot" : g.n_bots + " TwoSheep bots"}` : `${g.n_players} players`}${g.vp_to_win ? `, playing to ${g.vp_to_win}` : ""}. Game ${g.number} on record.</p>
+      <p class="lede">${who(winner.player)} won with ${winner.vp} VP${g.turns ? ` in ${g.turns} turns` : ""}. ${esc(g.type_label)}, ${g.n_bots ? `${g.n_players - g.n_bots} players and ${g.n_bots === 1 ? "a TwoSheep bot" : g.n_bots + " TwoSheep bots"}` : `${g.n_players} players`}${g.vp_to_win ? `, playing to ${g.vp_to_win}` : ""}. Game ${g.number} on record.${paceSentence(g)}</p>
       ${settings.notes ? `<p class="note">${esc(settings.notes)}</p>` : ""}
 
       ${gameSummary(g)}

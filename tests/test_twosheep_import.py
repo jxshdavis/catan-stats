@@ -386,6 +386,29 @@ class BotSeatTest(ImportCase):
         self.assertEqual(set(ev[gid]) - {"twosheep_id", "decoder_version", "seats"}, set(imp.EVENT_KEYS))
         self.assertNotIn("uid-", (self.data / "replay_events.json").read_text())
 
+    def test_boards_are_exported_and_shipped(self):
+        rec = decoded_replay("-Rfix0008", [(None, 5), ("uid-ana", 6), ("uid-ben", 6), ("uid-cat", 10)])
+        rec.update(v2_events(4))
+        rec["players"][2]["color"] = "blue"
+        board = {"hexes": [[0, 0, 4, 6]], "robber": [0, 0], "pirate": None,
+                 "buildings": [[1, 0, 0, 3, 1]], "routes": [[0, 1, 0, 1, 0, 0, 3, 0]]}
+        rec["boards"] = {"start": board, "end": {**board, "buildings": [[1, 0, 0, 3, 2]]}}
+        (self.replay_stats / "-Rfix0008.json").write_text(json.dumps(rec))
+        code, out = self.run_import("--write")
+        self.assertEqual(code, 0, out)
+        gid = self.game()["id"]
+        boards = json.loads((self.data / "boards.json").read_text())["games"]
+        self.assertEqual(list(boards), [gid])
+        self.assertEqual(boards[gid]["seats"], ["bot-1", "ana", "ben", "cat"])
+        self.assertEqual(boards[gid]["colors"], ["red", "red", "blue", "red"])
+        self.assertEqual(boards[gid]["end"]["buildings"], [[1, 0, 0, 3, 2]])
+        self.assertNotIn("uid-", (self.data / "boards.json").read_text())
+        out_dir = self.tmp / "dist"
+        (out_dir / "data").mkdir(parents=True)
+        self.assertEqual(build.add_boards(self.data, out_dir, {gid}), 1)
+        self.assertEqual(build.add_boards(self.data, out_dir, set()), 0)  # boards of removed games are dropped
+        self.assertIn("window.CATAN_BOARDS = {}", (out_dir / "data" / "boards.js").read_text())
+
     def test_bot_without_replay_has_no_vp(self):
         shutil.rmtree(self.replay_stats)
         self.run_import("--write")
