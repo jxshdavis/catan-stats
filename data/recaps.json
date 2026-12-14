@@ -720,6 +720,12 @@
    "headline": "LD Snatches Longest Road Back, Rides It to 14",
    "recap": "LD reached 14 on the final turn with a settlement and an island bonus, finishing 3 clear of DH. The game turned on a 2-turn fight over Longest Road: ND took it on turn 63 to lead 10 to 8, and LD took it straight back on turn 64 for a 4 VP swing and a 9 to 8 lead. ND, holding Largest Army, still looked like the biggest threat going into the last turn, but finished tied for third with JD on 10. LD had the hottest dice at the table, 80 cards against 69 expected, and also had 10 cards stolen, more than anyone else.",
    "model": "claude-opus-5-5"
+  },
+  "2026-12-14-c": {
+   "hash": "287e87ce88d5bfee",
+   "headline": "ND rallies from 5 VP down to topple JD",
+   "recap": "ND came back from 5 VP down to win 15 to 13, sealing it on turn 90 with a settlement and an island bonus. For most of the night it looked like JD's game: JD took the first lead on turn 11, held Longest Road from turn 19, spent 61% of the game in sole lead and by turn 71 was within 3 of winning with ND 4 VP behind. The game's only lead change came on turn 78, when ND built a city and took Largest Army in one turn for a 4 VP swing and a 12 to 11 lead. JD's chase wasn't helped by 24 cards discarded to 7s, the most at the table. ND won on dice that paid exactly the expected 92 cards, while the robber blocked 20 of ND's cards.",
+   "model": "claude-opus-5-5"
   }
  }
 }

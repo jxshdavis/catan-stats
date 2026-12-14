@@ -13902,6 +13902,129 @@
         }
       },
       "events": null
+    },
+    {
+      "id": "2026-12-14-c",
+      "date": "2026-12-14",
+      "platform": "twosheep",
+      "source": "twosheep import: game summary",
+      "twosheep_id": "-P8qYXGjqI3xKMvcivdW",
+      "settings": {
+        "vp_to_win": 14,
+        "expansion": "seafarers",
+        "scenario": "new_shores",
+        "notes": ""
+      },
+      "n_seats": 4,
+      "turns": 90,
+      "duration_seconds": 2375,
+      "winner": "nd",
+      "players": [
+        {
+          "player": "dh",
+          "seat": 1,
+          "game_color": "pink",
+          "vp": 11,
+          "resources_from_dice": 81,
+          "dev_cards_bought": {
+            "knight": 0,
+            "victory_point": 0,
+            "road_building": 0,
+            "year_of_plenty": 0,
+            "monopoly": 1
+          },
+          "vp_breakdown": {
+            "settlements": 3,
+            "cities": 6,
+            "vp_cards": 0,
+            "largest_army": 0,
+            "longest_road": 0,
+            "islands": 2
+          }
+        },
+        {
+          "player": "nd",
+          "seat": 2,
+          "game_color": "green",
+          "vp": 15,
+          "resources_from_dice": 92,
+          "dev_cards_bought": {
+            "knight": 4,
+            "victory_point": 0,
+            "road_building": 0,
+            "year_of_plenty": 0,
+            "monopoly": 0
+          },
+          "vp_breakdown": {
+            "settlements": 3,
+            "cities": 8,
+            "vp_cards": 0,
+            "largest_army": 2,
+            "longest_road": 0,
+            "islands": 2
+          }
+        },
+        {
+          "player": "jd",
+          "seat": 3,
+          "game_color": "white",
+          "vp": 13,
+          "resources_from_dice": 123,
+          "dev_cards_bought": {
+            "knight": 3,
+            "victory_point": 1,
+            "road_building": 1,
+            "year_of_plenty": 0,
+            "monopoly": 0
+          },
+          "vp_breakdown": {
+            "settlements": 2,
+            "cities": 8,
+            "vp_cards": 1,
+            "largest_army": 0,
+            "longest_road": 2,
+            "islands": 0
+          }
+        },
+        {
+          "player": "ld",
+          "seat": 4,
+          "game_color": "purple",
+          "vp": 6,
+          "resources_from_dice": 39,
+          "dev_cards_bought": {
+            "knight": 0,
+            "victory_point": 0,
+            "road_building": 0,
+            "year_of_plenty": 0,
+            "monopoly": 1
+          },
+          "vp_breakdown": {
+            "settlements": 0,
+            "cities": 6,
+            "vp_cards": 0,
+            "largest_army": 0,
+            "longest_road": 0,
+            "islands": 0
+          }
+        }
+      ],
+      "dice": {
+        "counts": {
+          "2": 3,
+          "3": 9,
+          "4": 6,
+          "5": 10,
+          "6": 8,
+          "7": 21,
+          "8": 13,
+          "9": 10,
+          "10": 6,
+          "11": 3,
+          "12": 1
+        }
+      },
+      "events": null
     }
   ]
 }
