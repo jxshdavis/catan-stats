@@ -708,6 +708,12 @@
    "headline": "ND Takes Longest Road, Then Reveals 2 VP Cards",
    "recap": "ND reached 14 on turn 67 by revealing 2 hidden VP cards, finishing 2 ahead of LD. For most of the game the lead went back and forth between DH and JD, who each spent 30% of it in front, while ND led for only 9%. The game turned on turn 59, when ND took Longest Road from JD and the lead along with it, 10 to 9, then added Largest Army on turn 63. JD had the hottest dice at the table, but 8 cards were blocked by the robber, and JD finished last on 8 without a single city. ND won despite discarding 15 cards to 7s, more than anyone else.",
    "model": "claude-opus-5-5"
+  },
+  "2026-12-14-a": {
+   "hash": "140ec42786606d1b",
+   "headline": "AT Outlasts the Longest Road Scramble to Win",
+   "recap": "AT won with a settlement on turn 90, the last roll of the game, reaching 14 and finishing 2 ahead of MS. The win started on turn 20, when AT added a settlement and an island bonus for a 3 VP swing. AT then took the lead 6 to 5 on turn 35 and led for 60% of the game, despite losing 12 cards to robbers. Longest Road changed hands between AT, MS and LD from turn 45 onward, and in the middle of that AT picked up Largest Army on turn 85. MS had the best opening at 21 dots but lost 21 cards to the robber, took the road back one last time on turn 89, and watched AT finish it on the next roll.",
+   "model": "claude-opus-5-5"
   }
  }
 }
