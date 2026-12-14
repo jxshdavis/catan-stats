@@ -799,6 +799,54 @@ def cold_dice(games, replays, pids, is_anon, min_games):
 
 
 # ---------------------------------------------------------------------------
+# Dice luck against victory points (descriptive scatter, Luck page)
+# ---------------------------------------------------------------------------
+
+def luck_vp(games, replays, is_anon):
+    """One point per group member per decoded game: x is their dice luck relative to the table on a 0 to 100
+    scale, y their final VP. Dice luck is cards from dice over expected cards (par); within each game it is
+    rescaled so the coldest dice at the table (guests and bots included) are 0 and the hottest 100, others in
+    proportion (50 for everyone when the whole table ran the same). Pooled least-squares line and Pearson r,
+    overall and per player. Descriptive: the points within a game are tied together by the rescaling, so no
+    interval is given."""
+    pts = []
+    for g in games:
+        sts = (replays.get(g["id"]) or {}).get("players") or {}
+        ratio = {pid: st["resources_from_dice"] / st["expected_from_dice"] for pid, st in sts.items()
+                 if st.get("expected_from_dice")}
+        if len(ratio) < 2:
+            continue
+        lo, hi = min(ratio.values()), max(ratio.values())
+        for r in g["players"]:
+            pid = r["player"]
+            if is_anon(pid) or pid not in ratio or r.get("vp") is None:
+                continue
+            x = 50.0 if hi - lo < 1e-12 else 100 * (ratio[pid] - lo) / (hi - lo)
+            pts.append({"id": g["id"], "pid": pid, "x": round(x, 1), "y": r["vp"], "won": g["winner"] == pid,
+                        "ratio": r4(ratio[pid])})
+
+    def fit(ps):
+        n = len(ps)
+        if n < 3:
+            return None
+        mx, my = sum(p["x"] for p in ps) / n, sum(p["y"] for p in ps) / n
+        sxx = sum((p["x"] - mx) ** 2 for p in ps)
+        syy = sum((p["y"] - my) ** 2 for p in ps)
+        sxy = sum((p["x"] - mx) * (p["y"] - my) for p in ps)
+        if not sxx or not syy:
+            return None
+        b = sxy / sxx
+        return {"n": n, "slope": r4(b), "intercept": r3(my - b * mx), "r": r3(sxy / math.sqrt(sxx * syy)),
+                "mean_vp": r3(my)}
+
+    by = defaultdict(list)
+    for p in pts:
+        by[p["pid"]].append(p)
+    return {"points": pts, "fit": fit(pts), "players": {pid: fit(ps) for pid, ps in by.items() if fit(ps)},
+            "max_vp": max((p["y"] for p in pts), default=0)}
+
+
+# ---------------------------------------------------------------------------
 # One view
 # ---------------------------------------------------------------------------
 
@@ -826,5 +874,6 @@ def view_insights(games, replays, pids, is_anon, ranks_of, all_view=None, fast=F
     out["win_recipe"] = win_recipe(games, pids, 10, B=B)
     out["dice_calibration"] = dice_calibration(games)
     out["cold_dice"] = cold_dice(games, replays, pids, is_anon, G["player_rows"])
+    out["luck_vp"] = luck_vp(games, replays, is_anon)
     out["markers"] = table_markers(games, replays, pids, G["player_rows"], ranks_of)
     return out

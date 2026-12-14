@@ -332,6 +332,12 @@
     };
     const sinceLast = `since the last game (${fmtDate(latestGame.date)})`;
     const fireTag = (p) => (onFire(p.id) ? `<span class="fire-tag" title="On fire: ${fmtSigned(p.recent.above, 1)} wins above expected over their last ${S.ranking.recent_games} games">${FLAME}</span>` : "");
+    // Current run of wins (green ▲) or losses (red ▼), counting back from the player's latest game.
+    const streakCell = (p) => {
+      const n = Math.abs(p.streak || 0), won = p.streak > 0;
+      if (!n) return `<span class="sub">–</span>`;
+      return `<span class="streak-cell ${won ? "up" : "down"}" title="${esc(p.name)} has ${won ? "won" : "lost"} ${n} ${n === 1 ? "game" : "games"} in a row"><span aria-hidden="true">${won ? "▲" : "▼"}</span> ${n}<span class="sr"> ${won ? "won" : "lost"} in a row</span></span>`;
+    };
     const rowHtml = (p) => `<tr${onFire(p.id) ? ' class="hot"' : ""}>
         <td class="rank">${p.leaderboard_rank}${S.games.length > 1 ? move(p.leaderboard_rank, p.rank_prev, sinceLast) : ""}</td>
         <td><span class="name-cell">${who(p.id)}${fireTag(p)}</span></td>
@@ -341,6 +347,7 @@
         <td class="num hide-sm">${num(p.expected_wins)}</td>
         <td class="num hide-sm">${p.games}</td>
         <td class="num" data-tip="${esc(`<b>${esc(p.name)}: ${pct(p.win_rate)}</b><br>${p.wins} of ${p.games} games. 95% interval ${pct(p.win_rate_ci[0])} to ${pct(p.win_rate_ci[1])}`)}">${pct(p.win_rate)}</td>
+        <td class="num">${streakCell(p)}</td>
         <td class="num hide-sm">${num(p.avg_vp)}</td>
         <td class="num hide-sm">${pct(p.beat_rate)}</td>
       </tr>`;
@@ -361,7 +368,7 @@
       rank: { f: (p) => p.leaderboard_rank, desc: false }, name: { f: (p) => p.name.toLowerCase(), desc: false },
       above: { f: (p) => p.above_expected, desc: true }, wins: { f: (p) => p.wins, desc: true },
       expected: { f: (p) => p.expected_wins, desc: true }, games: { f: (p) => p.games, desc: true },
-      winrate: { f: (p) => p.win_rate, desc: true }, vp: { f: (p) => p.avg_vp, desc: true }, beat: { f: (p) => p.beat_rate, desc: true },
+      winrate: { f: (p) => p.win_rate, desc: true }, streak: { f: (p) => p.streak || 0, desc: true }, vp: { f: (p) => p.avg_vp, desc: true }, beat: { f: (p) => p.beat_rate, desc: true },
     };
     const th = (label, tip, cls = "", k = null) => k
       ? `<th${cls ? ` class="${cls}"` : ""} data-k="${k}" aria-sort="${k === "rank" ? "ascending" : "none"}"${tip ? ` data-tip="${esc(tip)}"` : ""}><button type="button" class="sort-btn">${label}</button></th>`
@@ -375,6 +382,7 @@
       th("Expected", "<b>Expected wins</b><br>What chance alone would give: 1 divided by the number of players, added up over every game played.", "num hide-sm", "expected"),
       th("Games", "<b>Games played</b>", "num hide-sm", "games"),
       th("Win rate", "<b>Win rate</b><br>Share of games won. Hover a value for its 95% interval.", "num", "winrate"),
+      th("Streak", "<b>Streak</b><br>The player's current run, counting back from their latest game: ▲ games won in a row, ▼ games lost in a row.", "num", "streak"),
       th("Avg VP", "<b>Average final VP</b>", "num hide-sm", "vp"),
       th("Beat rate", "<b>Beat rate</b><br>Share of opponents a player finished ahead of.", "num hide-sm", "beat"),
     ].join("");
@@ -407,7 +415,7 @@
       const d = p.rank_recent_ago === null || p.rank_recent_ago === undefined ? null : p.rank_recent_ago - p.leaderboard_rank;
       const rankLine = S.games.length <= RG ? "" : d === null ? `New on the board` : d ? `<span class="${d > 0 ? "up" : "down"}">${d > 0 ? "▲" : "▼"} ${Math.abs(d)} ${Math.abs(d) === 1 ? "place" : "places"}</span> to ${ord(p.leaderboard_rank)}` : `Holding ${ord(p.leaderboard_rank)}`;
       return `<a class="hot-card${fire ? " fire" : ""}${r.active ? "" : " idle"}" href="#/player/${encodeURIComponent(p.id)}">
-        <div class="hot-top">${who(p.id, false)}${fire ? `<span class="fire-badge">${FLAME}On fire</span>` : r.streak >= 2 ? `<span class="streak">${r.streak} wins in a row</span>` : ""}</div>
+        <div class="hot-top">${who(p.id, false)}${fire ? `<span class="fire-badge">${FLAME}On fire</span>` : r.streak >= 2 ? `<span class="streak">${r.streak} wins in a row</span>` : p.streak <= -2 ? `<span class="streak cold">${-p.streak} losses in a row</span>` : ""}</div>
         <div class="form" role="img" aria-label="Last ${r.games.length} games: ${r.games.map((h) => (h.won ? "won" : "lost")).join(", ")}">${formDots(p)}</div>
         <div class="hot-num"><b>${fmtSigned(r.above, 1)}</b> vs expected</div>
         <div class="hot-rank">${r.active ? rankLine : `Last played ${fmtDate(r.games[r.games.length - 1].date)}`}</div>
@@ -427,8 +435,6 @@
         <p class="note">${outside.length ? `${outside.map((p) => `${esc(p.name)} (${p.above_expected > 0 ? "above" : "below"})`).join(", ")} ${outside.length === 1 ? "is" : "are"} outside the range luck alone covers so far.` : "Every dot is still inside its gray band, so the order could still be luck."} Hover a column heading to see what it means, click one to sort.</p>
         <button type="button" class="pill-btn" id="copy-standings"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy standings</span></button>
       </div>
-
-      ${Home.tonight()}
 
       ${cards.length || idle.length ? `<section class="block">
         <h2>Last ${RG} games</h2>
@@ -453,7 +459,9 @@
         <h2>Game days</h2>
         <p class="note">Each square is a day, colored by who won. A day with more than one game is split by winner, wider for more wins. Click a day to see its games.</p>
         <div class="panel">${calendarHtml(S.games)}</div>
-      </section>`;
+      </section>
+
+      ${Home.tonight()}`;
 
     Home.draw(ctx());
     const board = main.querySelector("table.board");

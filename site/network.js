@@ -424,6 +424,28 @@
   }
 
   // ---- Sections ------------------------------------------------------------------------------------
+  // How to read "Robbed beyond the board", with a worked example from the player furthest from ×1.
+  function targetHowTo(ctx, nodes, R) {
+    const T = R.targeting || {};
+    const ps = nodes.filter((p) => T[p]);
+    const ex = ps.slice().sort((a, b) => Math.abs(Math.log(T[b].shrunk)) - Math.abs(Math.log(T[a].shrunk)))[0];
+    const pctOff = (x) => `${Math.round(Math.abs(x - 1) * 100)}% ${x >= 1 ? "more" : "fewer"}`;
+    const example = ex ? (() => {
+      const t = T[ex], name = ctx.esc(nm(ctx, ex)), clear = fin(t.lo) && (t.lo > 1 || t.hi < 1);
+      return `<li><b>Example:</b> ${name} lost ${t.O} cards to robbers against ${ctx.num(t.E, 1)} the model expected, a raw ×${ctx.num(t.ratio, 2)}. Pulled toward the group, the dot sits at ×${ctx.num(t.shrunk, 2)}: about ${pctOff(t.shrunk)} cards than their position explains. The line runs from ×${ctx.num(t.lo, 2)} to ×${ctx.num(t.hi, 2)}, so this ${clear ? "is clear of ×1: more than chance would explain" : "crosses ×1: it could still be chance"}. The ring at ×${ctx.num(t.even.ratio, 2)} is the same cards against an even split.</li>`;
+    })() : "";
+    return `<div class="note"><b>How to read:</b>
+        <ul style="margin:6px 0 0; padding-left:18px">
+          <li><b>One row per player.</b> The axis is cards stolen ÷ cards expected, on a log scale, so ×2 and ×0.5 sit the same distance from the middle.</li>
+          <li><b>The vertical line at ×1</b> is "robbed exactly as much as their position explains". Right of it, robbed more; left of it, robbed less.</li>
+          <li><b>Filled dot:</b> the headline number. Expected cards come from the robber model, which already accounts for the player's buildings and income on each hex, their hand size, their visible VP and whether they had recently robbed the mover. Each player's ratio is pulled toward the group average, more so when they have few robberies, so one unlucky night doesn't put anyone at the edge.</li>
+          <li><b>Horizontal line:</b> the 95% interval for the filled dot. If it crosses ×1, the difference could be chance. Only a line entirely to one side of ×1 is a clear sign of being targeted, or spared, beyond the board.</li>
+          <li><b>Hollow ring:</b> the same stolen cards against a naive yardstick: every robbery split evenly among the players who could have been robbed on the chosen hex, ignoring who was leading or holding cards. When the ring sits right of the dot, much of that player's robbing is explained by their position, which is what a sensible robber targets.</li>
+          ${example}
+          <li>Point at a row (tap on a phone) for the counts, or open "Show as table" below the chart.</li>
+        </ul>${R.targeting_meta && !R.targeting_meta.gate_open ? `<p style="margin-top:6px">Right now the players' ratios are not clearly different from one another (Cochran's Q p = ${ctx.num(R.targeting_meta.p, 2)}), so the dots are pulled hard toward the group and sit close together.</p>` : ""}</div>`;
+  }
+
   function overpunishHtml(ctx, nodes) {
     const A = RA(ctx), R = RV(ctx), L = A.leader, s7 = L.seven, kn = L.knight;
     const ee = R.early_excess || {};
@@ -445,7 +467,14 @@
         <div><h3>After a knight <span class="sub">${A.stage1.knight.n} moves, ${A.stage2.knight.n} victim picks</span></h3><div class="panel" style="margin-top:8px"><div class="chart" id="op-coef-k"></div>${coefTable(ctx, "knight")}</div></div>
       </div>
       <h3 style="margin-top:28px">Robbed beyond the board ${ctx.info("op_target", "Targeting beyond board state")}</h3>
-      <p class="note"><b>How to read:</b> cards stolen from each player divided by what the robber model expected. ×1 means robbed exactly as much as their position explains; right of the line, targeted more. Filled dot: the model-based number, shrunk toward the group. Hollow ring: against a simple even split among the players who could be robbed on the chosen hex.${R.targeting_meta && !R.targeting_meta.gate_open ? " The players' ratios are not clearly different from one another (Cochran's Q p = " + ctx.num(R.targeting_meta.p, 2) + "), so the estimates are pulled hard toward the group." : ""}</p>
+      <p class="note">Does anyone get robbed more than their place on the board explains? Leaders, big producers and players holding lots of cards are sensible targets, so being robbed a lot is not by itself a sign of being picked on. This compares the cards actually stolen from each player with what the robber model expected, given everything the robber could see at each move.</p>
+      <p class="note"><b>How the robber model works.</b> It learns from every robber move in our games${A.counts && A.counts.land_moves ? ` (${A.counts.land_moves} of them)` : ""}, treating each move as two choices, the same way a player makes them:</p>
+      <ol class="note" style="margin:4px 0 8px; padding-left:20px">
+        <li><b>Which hex.</b> Every hex the robber could legally go to is a candidate. For each one the model looks at what was visible at that moment: how much income it pays the leader (the opponent with the most visible VP) and the other opponents, in number dots under their settlements and cities; how much it pays the mover themselves; how many opponents on it have cards to steal, and how big their hands are; how far behind the leader those other opponents are; and whether it touches someone who robbed the mover in the last round. From all our moves it learns how much each of those draws or repels the robber.</li>
+        <li><b>Whom to rob.</b> When more than one opponent on the chosen hex has cards, it learns how the pick depends on their visible VP (how close they are to the lead), their hand size, and whether they robbed the mover in the last round.</li>
+      </ol>
+      <p class="note">Put together, the two stages give, for every robber move, each player's chance of being the one robbed. Adding those chances over all the moves gives the cards each player would be expected to lose to a robber who plays the way our group does on average. Moves after a 7 and after a knight are learned separately, as players may use them differently. To keep anyone's own habits from setting their own baseline, the moves each player made as the robber are predicted from a fit that leaves that player's moves out. The model only sees the board, the hands, the visible score and recent robberies, so anything else (a grudge, table talk, a hidden VP card) shows up as a gap between cards stolen and cards expected. The full specification is behind the i buttons in this section.</p>
+      ${targetHowTo(ctx, nodes, R)}
       ${Object.keys(R.targeting || {}).length ? `<div class="panel"><div class="chart" id="op-target"></div>
         ${ctx.tableView([{ label: "Player" }, { label: "Games", num: true }, { label: "Stolen", num: true }, { label: "Expected", num: true }, { label: "O − E cards", num: true }, { label: "Shrunk ratio", num: true }, { label: "95% interval", num: true }, { label: "Even split ratio", num: true }],
           nodes.filter((p) => R.targeting[p]).map((p) => { const t = R.targeting[p]; return [ctx.who(p), t.games, t.O, ctx.num(t.E, 1), ctx.fmtSigned(t.o_minus_e, 1), ctx.num(t.shrunk, 2), iv(ctx, t.lo, t.hi), ctx.num(t.even.ratio, 2)]; }))}</div>` : ctx.guardNote(0, 10)}

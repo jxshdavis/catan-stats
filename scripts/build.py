@@ -644,6 +644,12 @@ def compute(players_doc, games, number_of, name_mode="usernames", replays=None, 
             if not h["won"]:
                 break
             streak += 1
+        # Games lost in a row, counting back from the player's latest game in this view (0 if they won it).
+        loss_streak = 0
+        for h in reversed(history[pid]):
+            if h["won"]:
+                break
+            loss_streak += 1
         recent_above = r3(sum(h["delta"] for h in last))
         is_active = bool(last) and last[-1]["index"] > len(games) - ACTIVE_WINDOW
         dv = dev[pid]
@@ -658,6 +664,8 @@ def compute(players_doc, games, number_of, name_mode="usernames", replays=None, 
             "games": gp,
             "wins": wins,
             "win_rate": r3(wins / gp) if gp else None,
+            # Current run, counting back from the player's latest game in this view: +n wins or -n losses in a row.
+            "streak": streak or -loss_streak,
             "win_rate_ci": [r3(x) for x in wilson(wins, gp)] if gp else None,
             "expected_wins": r3(sum(a["expected_win"])),
             "above_expected": r3(wins - sum(a["expected_win"])) if gp else None,

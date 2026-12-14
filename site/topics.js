@@ -214,6 +214,15 @@
           text: (top > 0 ? `${gloss}, ${join(lead.map(each))}.` : `${gloss}, ${nm(c, lead[0])} came closest: ${each(lead[0]).replace(/^\S+ /, "")}.`)
             + " " + (out.length ? out.join(" ") : "Everyone's wins are within the range luck covers.") };
       } },
+    { topic: "luck", src: "findings", match: "Dice luck and victory points", id: "luck-vp", title: "Dice luck and victory points",
+      q: "Do hotter dice mean more VP?", rel: ["luck/cold-dice", "luck/actual"],
+      answer(c) {
+        const D = ins(c).luck_vp;
+        if (!D || !D.fit) return null;
+        const f = D.fit, gain = f.slope * 100;
+        return { tag: "desc", head: gain > 0 ? `The hottest dice at the table go with ${c.num(gain, 1)} more VP than the coldest` : "Hotter dice don't go with more VP",
+          text: `Over ${f.n} player games, final VP against dice luck relative to the table (0 coldest, 100 hottest): r = ${c.num(f.r, 2)}.` };
+      } },
     { topic: "luck", src: "findings", match: "Does early luck snowball?", id: "snowball", title: "Does early luck snowball?", fold: 1,
       q: "Does early luck snowball?", rel: ["openings/dots", "luck/who"],
       subs: [{ match: "Wins above luck", id: "above-luck", q: "Who wins more than their dice explain?",
