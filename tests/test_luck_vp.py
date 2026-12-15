@@ -1,5 +1,6 @@
 """Dice luck against VP scatter (insights.luck_vp)."""
 
+import math
 import sys
 import unittest
 from pathlib import Path
@@ -27,17 +28,25 @@ class LuckVpTest(unittest.TestCase):
             "g3": {"players": {"a": st(20, 20), "b": st(20, 20)}},  # level table: both 50
         }
 
-    def test_scale_is_relative_to_the_table(self):
+    def test_sds_from_the_table_average(self):
         out = insights.luck_vp(self.games, self.replays, anon)
+        # Game means: g1 (1.5 + 1.25 + 0.5) / 3 = 13/12, g2 1.25, g3 1.0. Pooled SD over 2 + 1 + 1 df.
+        ss = (1.5 - 13 / 12) ** 2 + (1.25 - 13 / 12) ** 2 + (0.5 - 13 / 12) ** 2 + 2 * 0.25 ** 2
+        sd = math.sqrt(ss / 4)
+        self.assertAlmostEqual(out["sd"], sd, places=4)
         pts = {(p["id"], p["pid"]): p for p in out["points"]}
-        self.assertNotIn(("g1", "guest-1"), pts)  # guests set the scale but get no dot
-        self.assertEqual(pts[("g1", "a")]["x"], 100.0)
-        self.assertEqual(pts[("g1", "b")]["x"], 75.0)  # (1.25 - 0.5) / (1.5 - 0.5)
-        self.assertEqual(pts[("g2", "a")]["x"], 0.0)
-        self.assertEqual(pts[("g3", "a")]["x"], 50.0)
+        self.assertNotIn(("g1", "guest-1"), pts)  # guests count toward the average and SD but get no dot
+        self.assertAlmostEqual(pts[("g1", "a")]["x"], (1.5 - 13 / 12) / sd, places=3)
+        self.assertAlmostEqual(pts[("g2", "a")]["x"], -0.25 / sd, places=3)
+        self.assertEqual(pts[("g3", "a")]["x"], 0.0)  # a level table puts everyone at 0
         self.assertEqual(len(out["points"]), 6)
         self.assertEqual(out["max_vp"], 12)
-        self.assertEqual(out["fit"]["n"], 6)
+
+    def test_view_reuses_the_given_sd(self):
+        out = insights.luck_vp(self.games, self.replays, anon, sd=0.5)
+        pts = {(p["id"], p["pid"]): p for p in out["points"]}
+        self.assertEqual(out["sd"], 0.5)
+        self.assertAlmostEqual(pts[("g2", "b")]["x"], 0.5, places=3)
 
     def test_game_without_replay_is_skipped(self):
         out = insights.luck_vp(self.games + [{"id": "g4", "winner": "a", "players": [{"player": "a", "vp": 10}]}], self.replays, anon)

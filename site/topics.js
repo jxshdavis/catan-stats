@@ -236,9 +236,9 @@
       answer(c) {
         const D = ins(c).luck_vp;
         if (!D || !D.fit) return null;
-        const f = D.fit, gain = f.slope * 100;
-        return { tag: "desc", head: gain > 0 ? `The hottest dice at the table go with ${c.num(gain, 1)} more VP than the coldest` : "Hotter dice don't go with more VP",
-          text: `Over ${f.n} player games, final VP against dice luck relative to the table (0 coldest, 100 hottest): r = ${c.num(f.r, 2)}.` };
+        const f = D.fit;
+        return { tag: "desc", head: f.slope > 0 ? `Each SD of dice luck above the table is worth ${c.num(f.slope, 1)} VP` : "Hotter dice don't go with more VP",
+          text: `Over ${f.n} player games, final VP against dice luck in standard deviations from that game's table average (1 SD = ${c.num(D.sd * 100, 0)}% of expected cards): r = ${c.num(f.r, 2)}.` };
       } },
     { topic: "luck", src: "findings", match: "Does early luck snowball?", id: "snowball", title: "Does early luck snowball?", fold: 1,
       q: "Does early luck snowball?", rel: ["openings/dots", "luck/who"],

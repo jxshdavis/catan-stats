@@ -815,28 +815,34 @@ def cold_dice(games, replays, pids, is_anon, min_games):
 # Dice luck against victory points (descriptive scatter, Luck page)
 # ---------------------------------------------------------------------------
 
-def luck_vp(games, replays, is_anon):
-    """One point per group member per decoded game: x is their dice luck relative to the table on a 0 to 100
-    scale, y their final VP. Dice luck is cards from dice over expected cards (par); within each game it is
-    rescaled so the coldest dice at the table (guests and bots included) are 0 and the hottest 100, others in
-    proportion (50 for everyone when the whole table ran the same). Pooled least-squares line and Pearson r,
-    overall and per player. Descriptive: the points within a game are tied together by the rescaling, so no
-    interval is given."""
-    pts = []
+def luck_vp(games, replays, is_anon, sd=None):
+    """One point per group member per decoded game: x is how many standard deviations their dice luck was above
+    (or below) the table's average that game, y their final VP. Dice luck is cards from dice over expected cards
+    (par). The table average is the plain mean over every seat with a par, guests and bots included. The SD is
+    one number for all games: the pooled within-game SD, sqrt(sum of squared deviations from each game's mean /
+    sum of (seats - 1)), so a game where everyone ran alike puts everyone near 0 instead of being stretched out.
+    Filtered views reuse the all-games SD (passed as sd) so the scale doesn't move between filters.
+    Least-squares line and Pearson r, overall and per player. Descriptive: the dots of one game are tied
+    together through its mean, so no interval is given."""
+    tables = []
     for g in games:
         sts = (replays.get(g["id"]) or {}).get("players") or {}
         ratio = {pid: st["resources_from_dice"] / st["expected_from_dice"] for pid, st in sts.items()
                  if st.get("expected_from_dice")}
-        if len(ratio) < 2:
-            continue
-        lo, hi = min(ratio.values()), max(ratio.values())
+        if len(ratio) >= 2:
+            tables.append((g, ratio, sum(ratio.values()) / len(ratio)))
+    if sd is None:
+        ss = sum((x - m) ** 2 for _, ratio, m in tables for x in ratio.values())
+        df = sum(len(ratio) - 1 for _, ratio, _ in tables)
+        sd = math.sqrt(ss / df) if df else None
+    pts = []
+    for g, ratio, m in tables if sd else []:
         for r in g["players"]:
             pid = r["player"]
             if is_anon(pid) or pid not in ratio or r.get("vp") is None:
                 continue
-            x = 50.0 if hi - lo < 1e-12 else 100 * (ratio[pid] - lo) / (hi - lo)
-            pts.append({"id": g["id"], "pid": pid, "x": round(x, 1), "y": r["vp"], "won": g["winner"] == pid,
-                        "ratio": r4(ratio[pid])})
+            pts.append({"id": g["id"], "pid": pid, "x": round((ratio[pid] - m) / sd, 3), "y": r["vp"],
+                        "won": g["winner"] == pid, "ratio": r4(ratio[pid]), "table": r4(m)})
 
     def fit(ps):
         n = len(ps)
@@ -855,7 +861,7 @@ def luck_vp(games, replays, is_anon):
     by = defaultdict(list)
     for p in pts:
         by[p["pid"]].append(p)
-    return {"points": pts, "fit": fit(pts), "players": {pid: fit(ps) for pid, ps in by.items() if fit(ps)},
+    return {"points": pts, "sd": r4(sd), "fit": fit(pts), "players": {pid: fit(ps) for pid, ps in by.items() if fit(ps)},
             "max_vp": max((p["y"] for p in pts), default=0)}
 
 
@@ -887,6 +893,6 @@ def view_insights(games, replays, pids, is_anon, ranks_of, all_view=None, fast=F
     out["win_recipe"] = win_recipe(games, pids, 10, B=B)
     out["dice_calibration"] = dice_calibration(games)
     out["cold_dice"] = cold_dice(games, replays, pids, is_anon, G["player_rows"])
-    out["luck_vp"] = luck_vp(games, replays, is_anon)
+    out["luck_vp"] = luck_vp(games, replays, is_anon, sd=((all_view or {}).get("luck_vp") or {}).get("sd"))
     out["markers"] = table_markers(games, replays, pids, G["player_rows"], ranks_of)
     return out
