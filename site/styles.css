@@ -15,6 +15,7 @@
   --wash: #f2f0ea;          /* hover and zebra */
   --data: #5d7586;          /* non-identity data marks (dice, VP sources) */
   --good: #006300;
+  --win: #b7791f;           /* winning marks in scatters */
   --div-pos: #2a78d6;       /* head to head: ahead */
   --div-neg: #e34948;       /* head to head: behind */
   --div-mid: #f0efec;
@@ -52,6 +53,7 @@
     --wash: #1d1c1a;
     --data: #8fa7b6;
     --good: #0ca30c;
+    --win: #e3b23c;
     --div-pos: #3987e5;
     --div-neg: #e66767;
     --div-mid: #2a3a44;
@@ -74,6 +76,7 @@
   --wash: #1d1c1a;
   --data: #8fa7b6;
   --good: #0ca30c;
+  --win: #e3b23c;
   --div-pos: #3987e5;
   --div-neg: #e66767;
   --div-mid: #2a3a44;
@@ -427,3 +430,8 @@ h4 { font-size: 14px; font-weight: 650; margin: 0 0 6px; color: var(--ink-2); }
 .cal a.cal-day:hover .cal-ring, .cal a.cal-day:focus-visible .cal-ring { stroke: var(--ink); }
 .cal a.cal-day:focus { outline: none; }
 .day-nav { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 20px; font-size: 14px; }
+
+/* Dice luck vs VP scatter: won / lost key */
+.lv-key { display: flex; gap: 16px; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.lv-key span { display: inline-flex; align-items: center; gap: 6px; }
+.lv-key i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; box-sizing: border-box; }

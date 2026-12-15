@@ -56,14 +56,20 @@
       el("text", { x: m.l + 4, y: m.t, "font-size": 12, fill: "var(--muted)", "dominant-baseline": "central" }, svg).textContent = "VP";
       const sel = picked && D.points.some((p) => p.pid === picked) ? picked : null;
       const dots = el("g", {}, svg);
-      const order = sel ? D.points.filter((p) => p.pid !== sel).concat(D.points.filter((p) => p.pid === sel)) : D.points;
+      // Draw order: everyone else, then the picked player's losses, then wins on top.
+      const rank = (p) => (sel && p.pid !== sel ? 0 : p.won ? 2 : 1);
+      const order = D.points.slice().sort((a, b) => rank(a) - rank(b));
       const placed = order.map((p) => ({ p, cx: X(p.x), cy: Y(p.y + jitter(p)) }));
       for (const { p, cx, cy } of placed) {
+        // Everyone: wins gold, losses slate. A player picked: their wins filled and losses as rings, in their
+        // own color (a player color can be close to gold), and everyone else gray.
         const mine = sel && p.pid === sel;
-        el("circle", { cx, cy, r: mine ? 5 : 4,
-          fill: mine ? ctx.color(p.pid) : sel ? "var(--axis)" : "var(--data)",
-          "fill-opacity": mine ? 0.95 : sel ? 0.5 : 0.45,
-          stroke: mine ? "var(--surface)" : "none", "stroke-width": mine ? 1.5 : 0 }, dots);
+        if (mine) el("circle", { cx, cy, r: p.won ? 5 : 4.25,
+          fill: p.won ? ctx.color(p.pid) : "var(--surface)", "fill-opacity": p.won ? 0.95 : 0.6,
+          stroke: p.won ? "var(--surface)" : ctx.color(p.pid), "stroke-width": p.won ? 1 : 1.75 }, dots);
+        else el("circle", { cx, cy, r: 4,
+          fill: sel ? "var(--axis)" : p.won ? "var(--win)" : "var(--data)",
+          "fill-opacity": sel ? 0.5 : p.won ? 0.9 : 0.45 }, dots);
       }
       // Each line spans only the x range of its own dots.
       const line = (f, color, dash, ps) => {
@@ -114,9 +120,10 @@
       const rows = pids.map((pid) => { const x = D.players[pid]; return [ctx.who(pid), x.n, ctx.num(x.mean_vp, 1), ctx.fmtSigned(x.slope, 1), ctx.num(x.r, 2)]; });
       return `<section class="block">
         <h2>Dice luck and victory points ${ctx.info("luck_vp", "Dice luck and victory points")}</h2>
-        <p class="note"><b>How to read:</b> one dot per player per game. Up is the VP they finished with. Left to right is how lucky their dice were compared with the rest of that table, in standard deviations: 0 is the table's average that game, +1 is one SD hotter, −1 one SD colder. Luck here is cards from dice against what their buildings should have produced, and one SD is ${ctx.num(D.sd * 100, 0)}% of expected cards (e.g. ${ctx.num(1 + D.sd, 2)}× expected at a table averaging 1.00×). The black line is the trend over every dot: each SD hotter than the table goes with ${ctx.num(f.slope, 1)} more VP (r = ${ctx.num(f.r, 2)}, ${f.n} dots). Pick a player to color their games and add their own line; point at a dot for the game, click it to open the game.</p>
+        <p class="note"><b>How to read:</b> one dot per player per game. Up is the VP they finished with. Left to right is how lucky their dice were compared with the rest of that table, in standard deviations: 0 is the table's average that game, +1 is one SD hotter, −1 one SD colder. Luck here is cards from dice against what their buildings should have produced, and one SD is ${ctx.num(D.sd * 100, 0)}% of expected cards (e.g. ${ctx.num(1 + D.sd, 2)}× expected at a table averaging 1.00×). The black line is the trend over every dot: each SD hotter than the table goes with ${ctx.num(f.slope, 1)} more VP (r = ${ctx.num(f.r, 2)}, ${f.n} dots). Gold dots are wins and blue-gray dots losses. Pick a player to color their games and add their own line: their wins are filled dots and their losses rings; point at a dot for the game, click it to open the game.</p>
         <div class="chips" role="group" aria-label="Highlight a player" id="lv-chips">${chip(null, "Everyone", !picked)}${pids.map((pid) => chip(pid, ctx.esc(ctx.P[pid] ? ctx.P[pid].name : pid), picked === pid)).join("")}</div>
-        <div class="panel"><div class="chart" id="lv-chart"></div>
+        <div class="panel"><div class="lv-key" id="lv-key" aria-hidden="true"></div>
+          <div class="chart" id="lv-chart"></div>
           <p class="note" style="margin:4px 0 0">Vertical: final VP, nudged by up to a fifth of a point so equal scores stay visible.</p>
           ${ctx.tableView([{ label: "Player" }, { label: "Games", num: true }, { label: "Average VP", num: true }, { label: "VP per SD", num: true }, { label: "r", num: true }], rows, "Show as table, by player")}</div>
       </section>`;
@@ -125,12 +132,21 @@
       const D = (ctx.S.insights || {}).luck_vp, host = document.getElementById("lv-chart");
       if (!D || !host) return;
       draw(ctx, host, D);
+      const keyLoss = () => {
+        const k = document.getElementById("lv-key");
+        if (!k) return;
+        const c = picked ? ctx.color(picked) : null;
+        k.innerHTML = c ? `<span><i style="background:${c}"></i>Won</span><span><i style="border:1.75px solid ${c}"></i>Lost</span><span><i style="background:var(--axis)"></i>Everyone else</span>`
+          : `<span><i style="background:var(--win)"></i>Won</span><span><i style="background:var(--data);opacity:.6"></i>Lost</span>`;
+      };
+      keyLoss();
       const chips = document.getElementById("lv-chips");
       if (chips) chips.addEventListener("click", (e) => {
         const b = e.target.closest("button[data-lv]");
         if (!b) return;
         picked = b.dataset.lv || null;
         chips.querySelectorAll("button").forEach((x) => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+        keyLoss();
         draw(ctx, host, D);
       });
     },
