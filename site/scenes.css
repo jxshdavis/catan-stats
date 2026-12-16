@@ -1,0 +1,67 @@
+/* Surround the existing tab heading and filters with a separate landscape.
+   Each drawing is 1120 × 250, with the main subject near x=780. */
+.cn-scene-title:empty {display:none}
+.cn-scene,body.has-rail .cn-cover.cn-scene {
+  --paper:light-dark(#fbf7eb,#172e29);
+  background:var(--paper);isolation:isolate;border-bottom:1px solid var(--hair);
+}
+.cn-scene::before,.cn-scene::after {
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+}
+.cn-scene::before {
+  inset:0 0 auto auto;height:100%;aspect-ratio:1120 / 250;max-width:100%;
+  background:var(--scene) no-repeat right center / auto 100%;
+  mask-image:linear-gradient(90deg,transparent,#000 32%);
+}
+.cn-scene::after {
+  background:linear-gradient(90deg,var(--paper) 36%,transparent 64%);
+}
+.cn-scene-title {padding:27px 0 14px}
+.cn-scene-title h1 {font:550 clamp(36px,4.2vw,52px)/1.03 var(--cn-serif);letter-spacing:-.028em;margin:0;text-wrap:balance}
+.cn-scene-title .lede {
+  max-width:min(45vw,520px);font:400 14px/1.5 var(--cn-font);color:var(--ink-2);margin:7px 0 0;
+  text-wrap:pretty;
+}
+.cn-scene .subbar,body.has-rail .cn-scene .subbar {padding:0 0 23px}
+.cn-cover.cn-scene:has(.cn-scene-title h1:only-child) .cn-scene-title {padding-block:32px 21px}
+.cn-past {position:relative;--scene:url("scenes/history.svg");margin-bottom:21px}
+.cn-past .cn-scene-title {padding:32px 16px;max-width:1060px}
+.cn-past::after {background:linear-gradient(90deg,var(--paper) 44%,transparent 67%)}
+.cn-scene~#main .games-view,.cn-scene~#main .find-question,.cn-scene~#main .p-grid {margin-top:0}
+.cn-scene~#main .prose>h2:first-child {margin-top:0}
+:root[data-theme=dark] .cn-scene::before {filter:brightness(.62) saturate(.85)}
+@media(prefers-color-scheme:dark) {
+ :root:not([data-theme=light]) .cn-scene::before {filter:brightness(.62) saturate(.85)}
+}
+@media(min-width:1550px) {
+ .cn-scene-title,.cn-cover.cn-scene:has(.cn-scene-title h1:only-child) .cn-scene-title {padding-block:36px 24px}
+ .cn-scene::before {right:max(0px,50% - 850px)}
+}
+@media(min-width:1700px) {
+ .cn-scene::before {mask-image:linear-gradient(90deg,transparent,#000 32%,#000 83%,transparent)}
+}
+@media(max-width:1099px) {
+ body.has-rail .cn-cover.cn-scene {top:calc(74px - var(--title-height,0px))}
+ body.has-rail .cn-cover.cn-scene .subbar {padding-block:10px}
+ .cn-scene-title h1 {max-width:58vw}
+ .cn-scene-title .lede {max-width:49vw}
+ .cn-scene::after {background:linear-gradient(90deg,var(--paper) 41%,transparent 68%)}
+ .cn-scene::before {background-position:max(100%, 70% + 9vw) center}
+}
+@media(max-width:790px) {
+ body.has-rail .cn-cover.cn-scene {top:calc(60px - var(--title-height,0px))}
+ .cn-scene-title,.cn-cover.cn-scene:has(.cn-scene-title h1:only-child) .cn-scene-title {
+   padding-block:20px 16px;min-height:106px;display:flex;flex-direction:column;justify-content:center;
+ }
+ .cn-scene-title .lede {font-size:13px;max-width:52vw}
+ .cn-scene-title h1 {font-size:34px}
+ .cn-scene::before {height:var(--title-height,100%);background-position:max(100%, 70% + 10vw) center}
+ .cn-scene::after {background:linear-gradient(90deg,var(--paper) 42%,transparent 74%)}
+ .cn-scene .subbar {padding-block:10px}
+}
+@media(max-width:600px) {
+ .cn-scene-title .lede {max-width:55vw;font-size:12.5px;line-height:1.38}
+ .cn-scene-title h1 {font-size:31px}
+ .cn-scene::after {background:linear-gradient(90deg,var(--paper) 34%,color-mix(in srgb,var(--paper) 86%,transparent) 54%,transparent 74%)}
+ .cn-past .cn-scene-title {padding-block:24px}
+}

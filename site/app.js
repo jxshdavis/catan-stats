@@ -13,7 +13,7 @@
   const Home = window.Home || { tonight: () => "", middle: () => "", awards: () => "", records: () => "", draw: () => {} };
   // What a page or hook gets to work with: the current view and the shared helpers.
   const ctx = () => ({ main, ROOT, S, P, VIEW, who, color, info, esc, num, pct, signed, fmtSigned, ord, fmtDate,
-    tableView, filterBar, gameLabel, mk, guardNote, tagKey, tagHtml, layoutWithRail, fmtLength, Charts: window.Charts, M });
+    tableView, gameLabel, mk, guardNote, tagKey, tagHtml, layoutWithRail, fmtLength, Charts: window.Charts, M });
   const hooksHtml = (page, arg) => hookList(page).map((h) => (h.html ? h.html(ctx(), arg) || "" : "")).join("");
   const hooksDraw = (page, arg) => hookList(page).forEach((h) => h.draw && h.draw(ctx(), arg));
   const main = document.getElementById("main");
@@ -160,25 +160,20 @@
     return { tag: "Solid win", text: `${winner} took ${when}, ${score} over ${runners}.` };
   }
 
-  function drawMasthead() {
-    const s = S.summary, games = S.games;
-    const set = (id, html) => { document.getElementById(id).innerHTML = html; };
-    set("mast-date", new Date(S.generated_at).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }));
-    if (!games.length) { set("mast-lead", esc(S.site.subtitle || "")); return; }
-    const last = games.reduce((a, g) => (g.index > a.index ? g : a));
-    const leader = S.players.find((p) => p.leaderboard_rank === 1);
-    set("mast-issue", `No. ${last.number}`);
-    set("mast-meta", `${s.players_active} players · since ${fmtDate(s.first_date, { month: "long", year: "numeric" })}`);
-    const story = gameStory(last);
-    const lv = `+${num(leader.above_expected, 1)} wins above expected`;
-    const lead = leader.rank_prev === 1 ? `${esc(leader.name)} still leads the table at ${lv}.` : `${esc(leader.name)} takes over first place at ${lv}.`;
-    set("mast-kicker", story.tag);
-    set("mast-lead", `${story.text} ${lead}`);
+  const { icon } = window.Night;
+  const Overview = window.Overview;
+  function overviewStats() {
+    const s = S.summary;
+    document.getElementById("overview-stats").innerHTML = [
+      ["dice", `${s.games} ${s.games === 1 ? "game" : "games"}`],
+      ["players", `${s.players_active} ${s.players_active === 1 ? "player" : "players"}`],
+      ["calendar", s.first_date ? `Since ${fmtDate(s.first_date, {month:"short", year:"numeric"})}` : ""]
+    ].filter(([, text]) => text).map(([name, text])=>`<span>${icon(name,16)}${text}</span>`).join("");
   }
 
   // ---- Game type filter ---------------------------------------------------------
   // One row of choices above the page; Seafarers scenarios appear as a second row.
-  function filterBar() {
+  function viewOptions() {
     const list = ROOT.view_list;
     if (list.length < 2) return "";
     const cur = viewInfo(VIEW) || list[0];
@@ -204,7 +199,11 @@
     if (fam && fam.unlabeled_scenarios) {
       html += `<p class="note">${fam.unlabeled_scenarios} ${fam.label} ${fam.unlabeled_scenarios === 1 ? "game has" : "games have"} no scenario recorded, so ${fam.unlabeled_scenarios === 1 ? "it only counts" : "they only count"} under ${esc(fam.label)}.</p>`;
     }
-    return html + "</nav>";
+    const count = S.summary.games;
+    return html + `</nav><div class="chips size">
+      <span class="sb-spacer" role="status">${count} ${count === 1 ? "game" : "games"}</span>
+      <button class="pill-btn" type="button">Done</button>
+    </div>`;
   }
   let PAGE_PATH = "";
 
@@ -306,11 +305,10 @@
       </nav>`;
   }
 
-  function leaderboard() {
+  function leaderboard(state = {}) {
     const ranked = S.players.filter((p) => p.games > 0);
-    const s = S.summary;
     if (!ranked.length) {
-      main.innerHTML = `<h1>Leaderboard</h1>${filterBar()}<p class="empty">No games recorded yet. Add one to <code>data/games.json</code> and rebuild.</p>`;
+      main.innerHTML = `<h1>Leaderboard</h1><p class="empty">No games recorded yet. Add one to <code>data/games.json</code> and rebuild.</p>`;
       return;
     }
     // Each strip shares one scale: a gray band for what luck alone covers 95% of the time, and the player's dot.
@@ -338,18 +336,20 @@
       if (!n) return `<span class="sub">–</span>`;
       return `<span class="streak-cell ${won ? "up" : "down"}" title="${esc(p.name)} has ${won ? "won" : "lost"} ${n} ${n === 1 ? "game" : "games"} in a row"><span aria-hidden="true">${won ? "▲" : "▼"}</span> ${n}<span class="sr"> ${won ? "won" : "lost"} in a row</span></span>`;
     };
-    const rowHtml = (p) => `<tr${onFire(p.id) ? ' class="hot"' : ""}>
-        <td class="rank">${p.leaderboard_rank}${S.games.length > 1 ? move(p.leaderboard_rank, p.rank_prev, sinceLast) : ""}</td>
-        <td><span class="name-cell">${who(p.id)}${fireTag(p)}</span></td>
-        <td class="num score">${fmtSigned(p.above_expected, 1)}</td>
-        <td class="range hide-sm" title="${fmtSigned(p.above_expected, 2)} wins above expected. Luck alone covers ${fmtSigned(p.luck_band[0], 1)} to ${fmtSigned(p.luck_band[1], 1)} 95% of the time.">${strip(p)}</td>
+    const rowHtml = (p) => `<tr>
+        <td class="rank">${p.leaderboard_rank}${S.games.length>1 ? move(p.leaderboard_rank,p.rank_prev,sinceLast) : ""}</td>
+        <td><span class="name-cell">${who(p.id)}
+          ${p.leaderboard_rank===1 ? icon("crown",17) : ""}${fireTag(p)}</span></td>
+        <td class="num played">${p.games}</td>
         <td class="num">${p.wins}</td>
-        <td class="num hide-sm">${num(p.expected_wins)}</td>
-        <td class="num hide-sm">${p.games}</td>
         <td class="num" data-tip="${esc(`<b>${esc(p.name)}: ${pct(p.win_rate)}</b><br>${p.wins} of ${p.games} games. 95% interval ${pct(p.win_rate_ci[0])} to ${pct(p.win_rate_ci[1])}`)}">${pct(p.win_rate)}</td>
-        <td class="num">${streakCell(p)}</td>
-        <td class="num hide-sm">${num(p.avg_vp)}</td>
-        <td class="num hide-sm">${pct(p.beat_rate)}</td>
+        <td class="mini-trend">${Overview.spark(p,color(p.id))}</td>
+        <td class="num score ${p.above_expected>0?"positive":p.above_expected<0?"negative":""}">${fmtSigned(p.above_expected, 2)}</td>
+        <td class="range" title="${fmtSigned(p.above_expected, 2)} wins above expected. Luck alone covers ${fmtSigned(p.luck_band[0], 1)} to ${fmtSigned(p.luck_band[1], 1)} 95% of the time.">${strip(p)}</td>
+        <td class="num extra">${num(p.expected_wins)}</td>
+        <td class="num extra">${streakCell(p)}</td>
+        <td class="num extra">${num(p.avg_vp)}</td>
+        <td class="num extra">${pct(p.beat_rate)}</td>
       </tr>`;
     const rows = ranked.map(rowHtml).join("");
 
@@ -376,15 +376,16 @@
     const head = [
       th("#", `<b>Place</b><br>Arrows show the change since the last game (${fmtDate(latestGame.date)}).`, "", "rank"),
       th("Player", "", "", "name"),
-      th("Above expected", "<b>Wins above expected</b><br>Wins minus expected wins. Ties go to the higher share of the table's VP.", "num", "above"),
-      th("Against luck", "<b>Against luck</b><br>The gray band is where luck alone would put a player 95% of the time. The dot is where they are, the line is zero.", "hide-sm"),
+      th("Games", "<b>Games played</b>", "num played", "games"),
       th("Wins", "<b>Wins</b>", "num", "wins"),
-      th("Expected", "<b>Expected wins</b><br>What chance alone would give: 1 divided by the number of players, added up over every game played.", "num hide-sm", "expected"),
-      th("Games", "<b>Games played</b>", "num hide-sm", "games"),
       th("Win rate", "<b>Win rate</b><br>Share of games won. Hover a value for its 95% interval.", "num", "winrate"),
-      th("Streak", "<b>Streak</b><br>The player's current run, counting back from their latest game: ▲ games won in a row, ▼ games lost in a row.", "num", "streak"),
-      th("Avg VP", "<b>Average final VP</b>", "num hide-sm", "vp"),
-      th("Beat rate", "<b>Beat rate</b><br>Share of opponents a player finished ahead of.", "num hide-sm", "beat"),
+      th("Trend", "Wins above expected over each player’s last 16 games, or all games if fewer. Each line has its own scale.", "mini-trend"),
+      th("Score", "<b>Wins above expected</b><br>Wins minus expected wins. Ties go to the higher share of the table's VP.", "num", "above"),
+      th("Against luck", "<b>Against luck</b><br>The gray band is where luck alone would put a player 95% of the time. The dot is where they are, the line is zero.", "range"),
+      th("Expected", "<b>Expected wins</b><br>What chance alone would give: 1 divided by the number of players, added up over every game played.", "num extra", "expected"),
+      th("Streak", "<b>Streak</b><br>The player's current run, counting back from their latest game: ▲ games won in a row, ▼ games lost in a row.", "num extra", "streak"),
+      th("Avg VP", "<b>Average final VP</b>", "num extra", "vp"),
+      th("Beat rate", "<b>Beat rate</b><br>Share of opponents a player finished ahead of.", "num extra", "beat"),
     ].join("");
     // Plain-text standings for the group chat.
     const standingsText = () => {
@@ -393,7 +394,7 @@
       const lines = [`Catan Night standings after game ${g.number} (${fmtDate(g.date)})${VIEW !== "all" ? `, ${viewLabel(VIEW)}` : ""}`, ""];
       for (const p of ranked) {
         const d = p.rank_prev === null || p.rank_prev === undefined ? 0 : p.rank_prev - p.leaderboard_rank;
-        lines.push(`${p.leaderboard_rank}. ${p.name}  ${fmtSigned(p.above_expected, 1)}  (${p.wins} ${p.wins === 1 ? "win" : "wins"} in ${p.games})`
+        lines.push(`${p.leaderboard_rank}. ${p.name}  ${fmtSigned(p.above_expected, 2)}  (${p.wins} ${p.wins === 1 ? "win" : "wins"} in ${p.games})`
           + `${d ? `  ${d > 0 ? "▲" : "▼"}${Math.abs(d)}` : ""}${onFire(p.id) ? "  🔥" : ""}`);
       }
       lines.push("", `Last game: ${nm(g.winner)} won game ${g.number}, ${ps[0].vp} to ${ps[1] ? ps[1].vp : "?"}.`, location.origin + location.pathname);
@@ -421,64 +422,52 @@
         <div class="hot-rank">${r.active ? rankLine : `Last played ${fmtDate(r.games[r.games.length - 1].date)}`}</div>
       </a>`;
     };
-    main.innerHTML = `
-      <h1>Leaderboard</h1>
-      <p class="lede">${s.games} ${s.games === 1 ? "game" : "games"} ${s.first_date === s.last_date ? "on " + fmtDate(s.first_date) : "since " + fmtDate(s.first_date, { month: "long", year: "numeric" })}, ranked by wins above expected. <a href="#/about">How the ranking works</a></p>
-      ${filterBar()}
-      <section class="block panel">
-        <div class="table-wrap"><table class="board">
+    main.innerHTML = Overview.render(ctx(), {
+      table: `<table class="board">
           <thead><tr>${head}</tr></thead>
           <tbody>${rows}</tbody>
-        </table></div>
-      </section>
-      <div class="board-foot">
-        <p class="note">${outside.length ? `${outside.map((p) => `${esc(p.name)} (${p.above_expected > 0 ? "above" : "below"})`).join(", ")} ${outside.length === 1 ? "is" : "are"} outside the range luck alone covers so far.` : "Every dot is still inside its gray band, so the order could still be luck."} Hover a column heading to see what it means, click one to sort.</p>
-        <button type="button" class="pill-btn" id="copy-standings"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy standings</span></button>
-      </div>
-
-      ${cards.length || idle.length ? `<section class="block">
+        </table>`,
+      copy: `<button type="button" id="copy-standings"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy standings</span></button>`,
+      note: `<p class="note">${outside.length ? `${outside.map((p) => `${esc(p.name)} (${p.above_expected > 0 ? "above" : "below"})`).join(", ")} ${outside.length === 1 ? "is" : "are"} outside the range luck alone covers so far.` : "Every dot is still inside its gray band, so the order could still be luck."} Hover a column heading to see what it means, click one to sort.</p>`,
+      recent: cards.length || idle.length ? `<section class="block">
         <h2>Last ${RG} games</h2>
-        <p class="note">Each player's own last ${RG} games, newest on the right, with wins above expected over just those games. On fire means at least ${num(S.ranking.fire_above, 0)} full win above expected across them. Places moved count the group's last ${RG} games.</p>
+        <p class="note">Each player’s last ${RG} games, newest on the right. A flame marks at least ${num(S.ranking.fire_above, 0)} win above expected. Rank changes cover the group’s last ${RG} games.</p>
         ${cards.length ? `<div class="hot-grid">${cards.map(card).join("")}</div>` : ""}
         ${idleLine}
-      </section>` : ""}
-
-      ${Home.middle(ctx())}
-      ${Home.awards(ctx())}
-      ${Home.records(ctx())}
-
-      ${answersTeaser()}
-
-      <section class="block">
-        <h2>Wins above expected over time</h2>
-        <p class="note">Each player's running total after every game they played. A win moves the line up by 1 minus their fair share, a loss moves it down by their fair share.</p>
-        <div class="panel"><div class="chart" id="trend-legend"></div><div class="chart" id="trend"></div><div id="trend-table"></div></div>
-      </section>
-
-      <section class="block">
-        <h2>Game days</h2>
+      </section>` : "",
+      trend: `<h2>Wins above expected over time</h2>
+        <p class="note">Each line tracks a player’s wins minus their expected share. Hover over a name to follow one player.</p>
+        <div class="panel"><div class="chart" id="trend-legend"></div><div class="chart" id="trend"></div><div id="trend-table"></div></div>`,
+      calendar: `<h2>Game days</h2>
         <p class="note">Each square is a day, colored by who won. A day with more than one game is split by winner, wider for more wins. Click a day to see its games.</p>
-        <div class="panel">${calendarHtml(S.games)}</div>
-      </section>
-
-      ${Home.tonight()}`;
-
+        <div class="panel">${calendarHtml(S.games)}</div>`,
+      stories: Home.middle(ctx()), awards: Home.awards(ctx()), records: Home.records(ctx()),
+      answers: answersTeaser(), tonight: Home.tonight()
+    });
+    Overview.attach(ctx(),gameHeadline,scopeLinks,state);
     Home.draw(ctx());
     const board = main.querySelector("table.board");
-    let sortK = "rank", sortDir = 1; // 1: the column's natural order, -1: reversed
-    board.tHead.addEventListener("click", (e) => {
-      const b = e.target.closest("button.sort-btn");
-      if (!b) return;
-      const k = b.closest("th").dataset.k, spec = SORT[k];
-      if (k === sortK) sortDir = -sortDir; else { sortK = k; sortDir = 1; }
+    let sortK = state.sort || "rank", sortDir = Number(state.direction) || 1;
+    function sortRows() {
+      const spec = SORT[sortK];
+      board.dataset.dir = sortDir;
       const cmp = (x, y) => {
         const a = spec.f(x), c2 = spec.f(y);
         const base = (a < c2 ? -1 : a > c2 ? 1 : 0) * (spec.desc ? -1 : 1) * sortDir;
         return base || x.leaderboard_rank - y.leaderboard_rank;
       };
       board.tBodies[0].innerHTML = ranked.slice().sort(cmp).map(rowHtml).join("");
+      scopeLinks(board.tBodies[0]);
       const ascending = spec.desc ? sortDir === -1 : sortDir === 1;
       board.querySelectorAll("th[data-k]").forEach((h) => h.setAttribute("aria-sort", h.dataset.k === sortK ? (ascending ? "ascending" : "descending") : "none"));
+    }
+    if (state.sort) sortRows();
+    board.tHead.addEventListener("click", (e) => {
+      const b = e.target.closest("button.sort-btn");
+      if (!b) return;
+      const k = b.closest("th").dataset.k;
+      if (k === sortK) sortDir = -sortDir; else { sortK = k; sortDir = 1; }
+      sortRows();
     });
     const copyBtn = document.getElementById("copy-standings");
     copyBtn.addEventListener("click", async () => {
@@ -538,7 +527,7 @@
     const p = P[pid];
     if (!p) return notFound(`There's no player with the id "${esc(pid)}".`);
     if (!p.games) {
-      main.innerHTML = `${playerSwitch(pid)}<h1>${esc(p.name)}</h1>${filterBar()}<p class="empty">${esc(p.name)} hasn't played ${VIEW === "all" ? "a recorded game" : `a recorded ${esc(viewLabel(VIEW))} game`} yet.</p>`;
+      main.innerHTML = `${playerSwitch(pid)}<h1>${esc(p.name)}</h1><p class="empty">${esc(p.name)} hasn't played ${VIEW === "all" ? "a recorded game" : `a recorded ${esc(viewLabel(VIEW))} game`} yet.</p>`;
       return;
     }
     const active = S.players.filter((x) => x.games > 0).length;
@@ -606,13 +595,13 @@
 
     main.innerHTML = `
       ${playerSwitch(pid)}
-      <div class="player-head"><span class="pmark${p.leaderboard_rank === 1 ? " lead" : ""}"${p.leaderboard_rank === 1 ? ' title="First on the leaderboard"' : ""}><span class="hex" style="--c:${color(pid)}" aria-hidden="true"></span></span><h1>${esc(p.name)}</h1></div>
+      <div class="player-head"><span class="hex" aria-hidden="true" style="--c:${color(pid)}"></span><h1>${esc(p.name)}</h1></div>
       <p class="lede">Ranked ${ord(p.leaderboard_rank)} of ${active}. ${p.games} ${p.games === 1 ? "game" : "games"} recorded.</p>
       ${hooksHtml("player-head", pid)}
-      ${onFire(pid) ? `<p class="fire-line">${FLAME}<span><b>On fire.</b> ${fmtSigned(p.recent.above, 1)} wins above expected over ${esc(p.name)}'s last ${S.ranking.recent_games} games.</span></p>` : ""}      ${filterBar()}
+      ${onFire(pid) ? `<p class="fire-line">${FLAME}<span><b>On fire.</b> ${fmtSigned(p.recent.above, 1)} wins above expected over ${esc(p.name)}'s last ${S.ranking.recent_games} games.</span></p>` : ""}
 
       <div class="tiles">
-        <div class="tile"><div class="v">${fmtSigned(p.above_expected, 1)}</div><div class="k">Wins above expected</div><div class="s">Luck alone lands between ${fmtSigned(p.luck_band[0], 1)} and ${fmtSigned(p.luck_band[1], 1)} 95% of the time</div></div>
+        <div class="tile"><div class="v">${fmtSigned(p.above_expected, 2)}</div><div class="k">Wins above expected</div><div class="s">Luck alone lands between ${fmtSigned(p.luck_band[0], 1)} and ${fmtSigned(p.luck_band[1], 1)} 95% of the time</div></div>
         <div class="tile"><div class="v">${pct(p.win_rate)}</div><div class="k">Win rate</div><div class="s">95% interval ${pct(p.win_rate_ci[0])} to ${pct(p.win_rate_ci[1])}</div></div>
         <div class="tile"><div class="v">${p.wins}<span class="tile-mk">${mk(pid, "wins")}</span></div><div class="k">Wins</div><div class="s">${num(p.expected_wins)} expected by chance</div></div>
         <div class="tile"><div class="v">${pct(p.beat_rate)}<span class="tile-mk">${mk(pid, "beat_rate")}</span></div><div class="k">Beat rate</div><div class="s">Opponents finished ahead of</div></div>
@@ -783,13 +772,17 @@
   function bookHtml(order) {
     const games = S.games.slice().sort((a, b) => (order === "new" ? b.number - a.number : a.number - b.number));
     let month = "", out = "";
+    const months = [...new Set(games.map(g=>g.date.slice(0,7)))];
+    const monthName = m => fmtDate(m + "-01", { month:"long",year:"numeric" });
     for (const g of games) {
       const m = g.date.slice(0, 7);
       if (m !== month) {
-        if (month) out += `</ol>`;
+        if (month) out += `</ol></details>`;
         month = m;
         const n = games.filter((x) => x.date.slice(0, 7) === m).length;
-        out += `<h2 class="book-month">${fmtDate(m + "-01", { month: "long", year: "numeric" })} <span class="sub">${n} ${n === 1 ? "game" : "games"}</span></h2><ol class="book-list">`;
+        out += `<details class="month" id="month-${m}"${m===months[0]?" open":""}>
+          <summary class="book-month">${monthName(m)}<span class="sub">${n} ${n===1?"game":"games"}</span>${icon("down")}</summary>
+          <ol class="book-list">`;
       }
       out += `<li class="book-entry">
         <div class="book-no">Game ${g.number}<span class="dot" aria-hidden="true"> · </span>${fmtDate(g.date, { weekday: "short", month: "short", day: "numeric" })}</div>
@@ -797,20 +790,27 @@
         <div class="book-meta"><span class="book-map">${esc(g.type_label)}</span>${orderLine(g)}</div>
       </li>`;
     }
-    return `<div class="book">${out}${month ? "</ol>" : ""}</div>`;
+    return `<div class="book">${out}${month ? "</ol></details>" : ""}</div>`;
   }
 
   function gamesPage() {
     const d = S.dice_overall;
     const mode = stored("games-view", "book") === "list" ? "list" : "book";
-    const order = stored("book-order", "old") === "new" ? "new" : "old";
+    const order = stored("book-order", "new") === "new" ? "new" : "old";
     const n = S.summary.games;
+    const months = [...new Set(S.games.map(g=>g.date.slice(0,7)))];
     const sw = (key, val, cur, text) => `<button type="button" class="chip${val === cur ? " on" : ""}" data-set="${key}" data-val="${val}" aria-pressed="${val === cur}">${text}</button>`;
     main.innerHTML = `
       <h1>Games</h1>
-      <p class="lede">${n} ${n === 1 ? "game" : "games"} recorded${mode === "book" ? `, one headline each, ${order === "new" ? "newest" : "oldest"} first` : ", newest first"}.</p>
-      ${filterBar()}
-      <div class="chips size games-view" role="group" aria-label="How to show the games"><span class="chips-k">Show as</span>${sw("games-view", "book", mode, "Book")}${sw("games-view", "list", mode, "List")}${mode === "book" ? `<span class="chips-k book-order-k">Read</span>${sw("book-order", "old", order, "Oldest first")}${sw("book-order", "new", order, "Newest first")}` : ""}</div>
+      <p class="lede">${n} ${n === 1 ? "game" : "games"} recorded</p>
+
+      <div class="chips size games-view" role="group" aria-label="How to show the games">
+        <span class="view-mode">${sw("games-view","book",mode,"Recaps")}${sw("games-view","list",mode,"List")}</span>
+        ${mode === "book" ? `<label class="month-picker"><select aria-label="Jump to month" id="jump-month">
+          <option value="">Jump to month</option>${months.map(m=>`<option value="${m}">${fmtDate(m+"-01",{month:"long",year:"numeric"})}</option>`).join("")}
+        </select></label>
+        <select aria-label="Game order" id="book-order"><option value="new"${order==="new"?" selected":""}>Newest first</option><option value="old"${order==="old"?" selected":""}>Oldest first</option></select>` : ""}
+      </div>
       ${mode === "book" ? (n ? bookHtml(order) : `<p class="empty">No games in this view.</p>`) : `
       <p class="note" style="margin-top:14px">Looking for a particular kind of game? See the <a href="#/winning/closest">closest and most one-sided games</a> and the <a href="#/winning/comebacks">comebacks</a>.</p>
       ${d ? `<section class="block">
@@ -830,10 +830,30 @@
             <td class="num hide-sm">${g.turns ?? ""}</td><td class="num hide-sm">${g.duration_seconds ? Math.round(g.duration_seconds / 60) + " min" : ""}</td></tr>`).join("")}</tbody>
         </table></div>
       </section>`}`;
+    if (mode==="book") {
+      const select = document.getElementById("jump-month");
+      select.onchange=()=>{
+        const month=document.getElementById("month-"+select.value);
+        if (!month) return;
+        month.open=true;
+        month.querySelector("summary").focus({preventScroll:true});
+        month.scrollIntoView({block:"start"});
+        select.value="";
+      };
+      const sort=document.getElementById("book-order");
+      sort.onchange=()=>{
+        store("book-order",sort.value);
+        gamesPage();
+        showScene("games");
+        scopeLinks(main);
+        document.getElementById("book-order").focus({preventScroll:true});
+      };
+    }
     main.querySelectorAll(".games-view [data-set]").forEach((b) => b.addEventListener("click", () => {
       store(b.dataset.set, b.dataset.val);
       const y = window.scrollY;
       gamesPage();
+      showScene("games");
       scopeLinks(main);
       window.scrollTo(0, y);
       const again = main.querySelector(`.games-view [data-set="${b.dataset.set}"][data-val="${b.dataset.val}"]`);
@@ -1005,11 +1025,12 @@
         <h2>${rc ? esc(rc.headline) : `${esc(wname)} wins, ${ps[0].vp} to ${ps[1].vp}`}</h2>
         ${rc ? `<div class="verdict recap-text">${linkNames(rc.recap, g)}</div>
         <p class="note">Recap written by Claude from the numbers on this page, and checked against them.</p>` : `<div class="verdict recap-text">${gameStory(g).text}</div>`}
+        <details class="tv"><summary>Player notes and turning points</summary>
         <h3>Player by player</h3>
         <div class="panel table-wrap"><table><tbody>${lines}</tbody></table></div>
         <h3>Turning points</h3>
         <p class="note">${st.lead.changes} lead ${st.lead.changes === 1 ? "change" : "changes"} over ${st.turns} turns, on the points everyone could see. Turn numbers match the race chart below.</p>
-        <ol class="tp">${points}</ol>
+        <ol class="tp">${points}</ol></details>
       </section>`;
   }
 
@@ -1117,7 +1138,7 @@
     const out = into || main;
     const ranked = S.players.filter((p) => p.games > 0 && p.replay);
     if (!ranked.length) {
-      out.innerHTML = `<h1>Play style</h1>${filterBar()}<p class="empty">No decoded replays in these games yet.</p>`;
+      out.innerHTML = `<h1>Play style</h1><p class="empty">No decoded replays in these games yet.</p>`;
       return;
     }
     const n = S.summary.games_with_replays;
@@ -1144,7 +1165,7 @@
     out.innerHTML = `
       <h1>Play style</h1>
       <p class="lede">How everyone plays, from TwoSheep's turn-by-turn record of ${n} ${n === 1 ? "game" : "games"}. Numbers are per game unless they say otherwise.</p>
-      ${filterBar()}
+
       <div class="mk-key">${markerLegend()}<span class="note">The small arrows compare a player with the people at the same tables: +0.5 SD means a typical game puts them half a standard deviation above their tablemates on that stat. Colored arrows are clear of noise. ${info("markers", "vs the table markers")}</span></div>
 
       ${luckSection()}
@@ -1232,7 +1253,7 @@
       <h1>Findings</h1>
       <p class="lede">What the games say as a group: openings, seats, the robber, trading, where winning points come from, the dice, and which games were closest.</p>
       <p class="note">Most charts here put a number next to what pure luck would give. Lines through dots are 95% intervals: the range the true value most likely sits in. When an interval crosses the "no effect" line, the games so far can't tell that effect apart from luck.</p>
-      ${filterBar()}
+
 
       <section class="block">
         <h2>Openings ${info("opening", "Opening edge and win chance")}</h2>
@@ -1514,7 +1535,7 @@
   function playersPage() {
     const ranked = S.players.filter((p) => p.games > 0);
     if (!ranked.length) {
-      main.innerHTML = `<h1>Players</h1>${filterBar()}<p class="empty">No games recorded in this view yet.</p>`;
+      main.innerHTML = `<h1>Players</h1><p class="empty">No games recorded in this view yet.</p>`;
       return;
     }
     const B = (ROOT.classes || {}).badges || {};
@@ -1522,15 +1543,15 @@
       const bs = ((B[p.id] || {}).badges || []).map((b) => b.name);
       return `<a class="p-card" href="#/player/${encodeURIComponent(p.id)}">
         <div class="hot-top">${who(p.id, false)}${onFire(p.id) ? `<span class="fire-badge">${FLAME}On fire</span>` : ""}</div>
-        <div class="p-rank">Ranked ${ord(p.leaderboard_rank)}, ${p.games} ${p.games === 1 ? "game" : "games"}</div>
-        <dl><dd>${fmtSigned(p.above_expected, 1)}</dd><dt>Above expected</dt><dd>${pct(p.win_rate)}</dd><dt>Win rate</dt><dd>${p.wins}</dd><dt>Wins</dt></dl>
+        <div class="p-rank">${ord(p.leaderboard_rank)} place · ${p.games} ${p.games === 1 ? "game" : "games"}</div>
+        <dl><dd>${fmtSigned(p.above_expected, 2)}</dd><dt>Score</dt><dd>${pct(p.win_rate)}</dd><dt>Win rate</dt><dd>${p.wins}</dd><dt>Wins</dt></dl>
         ${bs.length ? `<div class="chipline">${bs.map((b) => `<span class="mini"><b>${esc(b)}</b></span>`).join("")}</div>` : ""}
       </a>`;
     };
     main.innerHTML = `
       <h1>Players</h1>
-      <p class="lede">Pick a player for their full page: record, luck, robber, trading and style. Badges are style labels that are clear of noise over all games.</p>
-      ${filterBar()}
+      <p class="lede">Choose a player to see their record, strategy and game history.</p>
+
       <div class="p-grid">${ranked.map(card).join("")}</div>
       ${h2hBlock()}`;
   }
@@ -1573,30 +1594,19 @@
       n.replaceWith(d);
     });
   }
-  // The <h3> parts of a long section from index `from` on start collapsed, each under its own title or question.
-  function foldParts(sec, e, c) {
-    [...sec.querySelectorAll(":scope > h3")].slice(e.fold).forEach((h3) => {
-      const title = headText(h3);
-      const sub = (e.subs || []).find((u) => u.match === title);
-      const a = sub ? TP.answer(sub.answer, c) : null;
-      const d = document.createElement("details"), sm = document.createElement("summary");
-      d.className = "part";
-      if (sub) d.id = "sec-" + sub.id;
-      sm.innerHTML = `<span class="part-t">${esc(sub ? sub.q : title)}</span>${a ? tagHtml(a.tag) : ""}${a && a.text ? `<span class="part-a">${esc(a.text)}</span>` : ""}`;
-      const rest = [];
-      for (let n = h3.nextSibling; n && !(n.nodeType === 1 && n.tagName === "H3"); n = n.nextSibling) rest.push(n);
-      h3.replaceWith(d);
-      h3.removeAttribute("style");
-      let top = h3;
-      if (sub) h3.className = "part-h";
-      else {
-        // The summary already carries the title; keep only the method note button.
-        const infos = [...h3.querySelectorAll(":scope > .info")];
-        top = infos.length ? document.createElement("div") : null;
-        if (top) { top.className = "part-about"; top.append("About this part ", ...infos); }
-      }
-      d.append(sm, ...(top ? [top] : []), ...rest);
-    });
+  function labelParts(sec, e, c) {
+    for (const h3 of [...sec.querySelectorAll(":scope > h3")].slice(e.fold)) {
+      const sub = (e.subs || []).find(u => u.match === headText(h3));
+      if (!sub) continue;
+      const a = TP.answer(sub.answer, c);
+      h3.id = "sec-" + sub.id;
+      h3.classList.add("part-heading");
+      const infos = [...h3.querySelectorAll(":scope > .info")];
+      h3.textContent = sub.q;
+      if (a) h3.insertAdjacentHTML("beforeend", " " + tagHtml(a.tag));
+      h3.append(...infos);
+      if (a && a.text) h3.insertAdjacentHTML("afterend", `<p class="note">${esc(a.text)}</p>`);
+    }
   }
   function decorate(sec, e, c) {
     const a = TP.answer(e.answer, c);
@@ -1608,7 +1618,7 @@
     h2.insertAdjacentHTML("beforebegin", `<div class="sec-kicker"><span class="sec-q">${esc(e.q)}</span>${a ? tagHtml(a.tag) : ""}<a class="sec-link" href="#/${e.topic}/${e.id}" title="Link to this section" aria-label="Link to this section">#</a></div>`);
     if (a && a.text) h2.insertAdjacentHTML("afterend", `<div class="verdict">${esc(a.text)}</div>`);
     foldHowTo(sec);
-    if (e.fold !== undefined) foldParts(sec, e, c);
+    if (e.subs) labelParts(sec, e, c);
     const rel = (e.rel || []).map((r) => [r, TP.titleOf(r)]).filter((r) => r[1]);
     if (rel.length) sec.insertAdjacentHTML("beforeend", `<div class="related">Related:${rel.map(([r, t]) => `<a href="#/${r}">${esc(t)}</a>`).join("")}</div>`);
   }
@@ -1618,7 +1628,7 @@
     // The shared trade and robber graph opens on the layer this topic is about.
     const layer = (secs.find((s) => s.layer) || {}).layer;
     if (layer) { try { localStorage.setItem("net-layer", layer); } catch (e) { /* storage blocked */ } }
-    main.innerHTML = `<h1>${esc(T.title)}</h1><p class="lede">${esc(T.lede)}</p>${filterBar()}${tagKey()}
+    main.innerHTML = `<h1>${esc(T.title)}</h1><p class="lede">${esc(T.lede)}</p>${tagKey()}
       <div id="topic-body">${T.sources.map((s) => `<div data-src="${s}"></div>`).join("")}</div>`;
     const body = document.getElementById("topic-body");
     for (const s of T.sources) SRC[s](body.querySelector(`[data-src="${s}"]`));
@@ -1647,22 +1657,39 @@
     const count = (t) => qs.filter((q) => q.a && q.a.tag === t).length;
     main.innerHTML = `
       <h1>Questions</h1>
-      <p class="lede">Everything this site tries to answer, with the short answer from the games so far. Pick a question to see the chart behind it.</p>
-      ${filterBar()}
+      <p class="lede">Pick a question to explore the numbers behind the answer.</p>
+
+      <label class="find-question">${icon("search")}<input type="search" placeholder="Find a question" aria-label="Find a question"></label>
       <div class="chips q-filter" role="group" aria-label="Filter by confidence"><span class="chips-k">Show</span>
         <button type="button" class="chip on" data-tag="" aria-pressed="true">All <span class="n">${qs.length}</span></button>
         ${Object.keys(TP.TAGS).map((t) => `<button type="button" class="chip" data-tag="${t}" aria-pressed="false" title="${esc(TP.TAGS[t].tip)}">${TP.TAGS[t].label} <span class="n">${count(t)}</span></button>`).join("")}</div>
+      <p id="no-answers" class="empty" role="status" hidden>No matches. Try another word or filter.</p>
       ${TP.TOPICS.map((t) => `<section class="block q-topic">
         <h2><a href="#/${t.key}">${esc(t.title)}</a></h2>
         <p class="note">${esc(t.lede)}</p>
         <div class="q-list">${qs.filter((q) => q.topic === t.key).map(qRow).join("")}</div>
       </section>`).join("")}`;
     const btns = [...main.querySelectorAll(".q-filter button")];
-    btns.forEach((b) => b.addEventListener("click", () => {
-      btns.forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
-      main.querySelectorAll(".q-row").forEach((r) => { r.hidden = !!b.dataset.tag && r.dataset.tag !== b.dataset.tag; });
-      main.querySelectorAll(".q-topic").forEach((s) => { s.hidden = !s.querySelector(".q-row:not([hidden])"); });
-    }));
+    const input = main.querySelector(".find-question input");
+    function filterAnswers() {
+      const tag = btns.find(b=>b.classList.contains("on")).dataset.tag;
+      const terms = input.value.toLowerCase().trim().split(/\s+/);
+      let count = 0;
+      main.querySelectorAll(".q-row").forEach(r=>{
+        r.hidden = (tag && r.dataset.tag!==tag) || !terms.every(t=>r.textContent.toLowerCase().includes(t));
+        if (!r.hidden) count++;
+      });
+      main.querySelectorAll(".q-topic").forEach(s=>s.hidden = !s.querySelector(".q-row:not([hidden])"));
+      document.getElementById("no-answers").hidden=!!count;
+    }
+    input.oninput = filterAnswers;
+    btns.forEach(b=>b.onclick=()=>{
+      for (const x of btns) {
+        x.classList.toggle("on",x===b);
+        x.setAttribute("aria-pressed",String(x===b));
+      }
+      filterAnswers();
+    });
   }
   // On the home page: the answers that are clear of luck so far.
   function answersTeaser() {
@@ -1723,8 +1750,6 @@
       const el = document.getElementById("sec-" + id);
       if (!el) return false;
       if (el.tagName === "DETAILS") el.open = true;
-      const part = el.closest("details.part");
-      if (part) part.open = true;
       el.scrollIntoView();
       return true;
     };
@@ -1758,7 +1783,20 @@
   function updateBar() {
     document.getElementById("view-label").textContent = viewLabel(VIEW);
     document.getElementById("view-pill").classList.toggle("filtered", VIEW !== "all");
-    closeViewPop();
+    const pop = document.getElementById("view-pop");
+    if (!pop.hidden) renderViewPop(pop);
+  }
+  function renderViewPop(pop) {
+    // Each choice changes the available scenarios, counts and links in the other rows.
+    const focused = pop.querySelector("a:focus");
+    const row = focused?.closest(".chips");
+    const scroll = pop.scrollTop;
+    pop.innerHTML = viewOptions() || `<p class="note">Only one kind of game is recorded so far.</p>`;
+    pop.scrollTop = scroll;
+    if (row) {
+      const group = row.matches(".sub") ? ".sub" : row.matches(".size") ? ".size" : ".chips:first-child";
+      pop.querySelector(`.filter ${group} a.on`)?.focus({preventScroll:true});
+    }
   }
   function closeViewPop() {
     document.getElementById("view-pop").hidden = true;
@@ -1768,9 +1806,15 @@
     const pill = document.getElementById("view-pill"), pop = document.getElementById("view-pop");
     pill.addEventListener("click", () => {
       if (!pop.hidden) return closeViewPop();
-      pop.innerHTML = filterBar() || `<p class="note">Only one kind of game is recorded so far.</p>`;
       pop.hidden = false;
+      renderViewPop(pop);
+      pop.scrollTop = 0;
       pill.setAttribute("aria-expanded", "true");
+    });
+    pop.addEventListener("click", (e) => {
+      if (!e.target.closest("button")) return;
+      closeViewPop();
+      pill.focus({preventScroll:true});
     });
     document.addEventListener("click", (e) => { if (!pop.hidden && !pop.contains(e.target) && !pill.contains(e.target)) closeViewPop(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pop.hidden) { closeViewPop(); pill.focus(); } });
@@ -1783,14 +1827,25 @@
       route(true); // some charts dim the other players
     });
     const jump = document.getElementById("sec-jump");
-    jump.addEventListener("change", () => { if (jump.value) location.hash = `${jump.dataset.base}/${jump.value}${viewQuery(VIEW)}`; jump.blur(); });
+    jump.addEventListener("change", () => {
+      if (!jump.value) return;
+      const hash = `${jump.dataset.base}/${jump.value}${viewQuery(VIEW)}`;
+      if (hash === location.hash) scrollToSec(jump.value);
+      else location.hash = hash;
+      jump.value = "";
+      jump.blur();
+    });
+    main.addEventListener("click", (e) => {
+      const link = e.target.closest(".rail a");
+      if (link && link.hash === location.hash && !e.metaKey && !e.ctrlKey) route();
+    });
   }
 
   // ---- Search: pages, questions, players and games -----------------------------------------------------------
   function searchIndex() {
     const out = [];
     const add = (label, hint, href, extra, top) => out.push({ label, hint, href, top: !!top, low: label.toLowerCase(), text: `${label} ${hint} ${extra || ""}`.toLowerCase() });
-    add("Leaderboard", "Page", "#/", "home ranking", true);
+    add("Overview", "Page", "#/", "home ranking standings leaderboard", true);
     add("Questions", "Page", "#/questions", "findings answers index", true);
     for (const t of TP.TOPICS) add(t.title, "Topic", "#/" + t.key, t.lede, true);
     add("Dev cards", "Page", "#/devcards", "development knight victory point monopoly largest army", true);
@@ -1799,6 +1854,7 @@
     add("Games", "Page", "#/games", "list dice", true);
     add("History", "Page", "history.html", "timeline story eras milestones", true);
     add("How it works", "Page", "#/about", "methods ranking about", true);
+    add("Wrapped", "Page", "wrapped.html", "yearly recap");
     for (const p of ROOT.views.all.players.filter((x) => x.games > 0)) add(p.name, "Player", `#/player/${encodeURIComponent(p.id)}`, (p.aliases || []).join(" "), true);
     for (const q of TP.questions(ctx())) add(q.q, `${TP.topic(q.topic).nav}: ${q.title}`, `#/${q.topic}/${q.id}`, q.a ? `${q.a.head || ""} ${q.a.text || ""}` : "");
     for (const g of ROOT.views.all.games) {
@@ -1862,12 +1918,52 @@
     });
   }
 
+  // The banner takes the existing heading, so every destination has one H1.
+  // Longer introductions stay in the article, where they can wrap freely.
+  const banner = document.querySelector(".cn-cover");
+  const heading = document.createElement("div");
+  heading.className = "cn-scene-title";
+  banner.querySelector(".wrap").prepend(heading);
+  const scenes = new Set(["players", "games", "questions", "openings", "luck", "robber",
+    "trading", "winning", "devcards", "about"]);
+  function showScene(key) {
+    heading.replaceChildren();
+    const title = scenes.has(key) && main.querySelector("h1");
+    banner.classList.toggle("cn-scene", !!title);
+    if (!title) { banner.style.removeProperty("--scene"); return; }
+    banner.style.setProperty("--scene", `url("scenes/${key}.svg")`);
+    const intro = title.nextElementSibling;
+    heading.append(title);
+    if (key !== "devcards" && intro?.matches(".lede")) heading.append(intro);
+  }
+  // A section jump menu stays pinned below navigation as the artwork scrolls away.
+  new ResizeObserver(() => {
+    banner.style.setProperty("--title-height", heading.offsetHeight + "px");
+  }).observe(heading);
+
   // ---- Router -------------------------------------------------------------------
   // #/<page>[/<id>][/<section>]?view=..&players=..  A link to another section of the page already on screen
   // only scrolls; everything else renders the page again.
   let RENDERED = null;
   const NAV_KEYS = { "": "leaderboard", day: "leaderboard", questions: "questions", players: "players", player: "players", h2h: "players",
     games: "games", game: "games", about: "about" };
+  // A theme or highlight change redraws charts on the same page. Keep the reader's place.
+  function captureView() {
+    return {
+      overview: Overview.snapshot(main),
+      months: [...main.querySelectorAll(".month")].map(el => el.open),
+      question: main.querySelector(".find-question input")?.value,
+      tag: main.querySelector(".q-filter .on")?.dataset.tag
+    };
+  }
+  function restoreView(state) {
+    main.querySelectorAll(".month").forEach((el,i) => el.open = !!state.months[i]);
+    const input = main.querySelector(".find-question input");
+    if (input) {
+      input.value = state.question || "";
+      [...main.querySelectorAll(".q-filter button")].find(b => b.dataset.tag === state.tag)?.click();
+    }
+  }
   function route(force) {
     Tip.hide();
     const [path, query] = location.hash.replace(/^#\/?/, "").split("?");
@@ -1882,13 +1978,19 @@
     const n = topic || page === "players" || (Pages[page] && Pages[page].sections) ? 1 : page === "player" || page === "game" ? 2 : parts.length;
     const sec = page === "h2h" ? "h2h" : parts[n];
     const key = `${page === "h2h" ? "players" : parts.slice(0, n).join("/")}|${view}`;
+    // Filter links change the query on the current page. Keep the picker in place
+    // during those updates, including when the page URL points to a section.
+    const picking = path === PAGE_PATH && !document.getElementById("view-pop").hidden;
+    if (!picking) closeViewPop();
     PAGE_PATH = path || "";
     if (force !== true && key === RENDERED) {
+      if (picking) return;
       if (sec) scrollToSec(sec); else window.scrollTo(0, 0);
       scopeLinks(document);
       return;
     }
-    const keepY = force === true ? window.scrollY : null;
+    const keepY = force === true || picking ? window.scrollY : null;
+    const state = force === true && key === RENDERED ? captureView() : null;
     setView(view);
     if (spyOff) { spyOff(); spyOff = null; }
     document.body.classList.remove("has-rail");
@@ -1897,7 +1999,8 @@
       if (a.dataset.nav === navKey) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     document.body.classList.toggle("is-home", page === "");
-    if (page === "") leaderboard();
+    if (!page) overviewStats();
+    if (page === "") leaderboard(state?.overview);
     else if (topic) topicPage(page);
     else if (page === "questions") questionsPage();
     else if (page === "players" || page === "h2h") playersPage();
@@ -1912,10 +2015,11 @@
     const title = S.site.title || "Catan Stats";
     const h1 = main.querySelector("h1");
     document.title = h1 && page !== "" ? `${h1.textContent} | ${title}` : title;
+    showScene(page === "h2h" ? "players" : page);
     RENDERED = key;
     updateBar();
-    const cur = document.querySelector('.nav [aria-current="page"]');
-    if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: "nearest", inline: "nearest" });
+    window.Night.active();
+    if (state) restoreView(state);
     if (keepY !== null) window.scrollTo(0, keepY);
     else if (sec) scrollToSec(sec);
     else window.scrollTo(0, 0);
@@ -1967,7 +2071,8 @@
     }
     setView("all");
     document.getElementById("site-title").textContent = S.site.title || "Catan Stats";
-    drawMasthead();
+    document.getElementById("filter-icon").innerHTML = icon("filter",16);
+    document.getElementById("hl-icon").innerHTML = icon("highlight",16);
     document.getElementById("built-at").textContent = `Updated ${new Date(S.generated_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}.`;
     setupBar();
     setupSearch();

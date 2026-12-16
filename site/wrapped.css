@@ -82,3 +82,20 @@ html, body { margin: 0; background: #0d0c0b; color: var(--ink); font-family: Int
   .wr-progress { margin-bottom: 6px; }
   .wr-grid { gap: 16px; padding: 4px 8px 24px; }
 }
+
+/* Keep the story at full height, with a winter scene behind the header. */
+.wr-top {position:relative;isolation:isolate}
+.wr-top::before {
+  content:"";position:absolute;inset:0 16% auto auto;z-index:-1;pointer-events:none;
+  height:100%;aspect-ratio:1120 / 250;max-width:84%;
+  background:url("scenes/wrapped.svg") no-repeat center / cover;
+  mask-image:linear-gradient(90deg,transparent,#000 40%,#000 80%,transparent);
+}
+.wr-top :is(.wr-home,.wr-title) {text-shadow:0 1px 3px #0d0c0b}
+.wr-top .wr-chip:not([aria-current="page"]) {background:#0d0c0bd9}
+@media(max-width:900px) {
+ .wr-top::before {right:7%;opacity:.78}
+}
+@media(max-width:560px) {
+ .wr-top::before {right:calc(100% - 166px);opacity:.72;mask-image:linear-gradient(90deg,transparent,#000 35%,#000 86%,transparent)}
+}

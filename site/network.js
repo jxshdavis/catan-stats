@@ -569,7 +569,7 @@
   function render(ctx) {
     const R = RV(ctx), A = RA(ctx);
     if (!R || !A) {
-      ctx.main.innerHTML = `<h1>Network</h1>${ctx.filterBar()}<p class="empty">No decoded replays in these games yet.</p>`;
+      ctx.main.innerHTML = `<h1>Network</h1><p class="empty">No decoded replays in these games yet.</p>`;
       return;
     }
     const nodes = order(ctx).filter((p) => R.nodes[p]);
@@ -581,7 +581,6 @@
       <h1>Network</h1>
       <p class="lede">Who trades with whom, and who robs whom, beyond what each player's tendencies, the board and the score explain.</p>
       <p class="note">Most numbers here are ratios against a model's expectation: ×1.00 means exactly what the board, hands and score predict, ×1.20 means 20% more, ×0.80 20% less. Some estimates are "shrunk": pulled toward the group average so a player with few games can't look extreme by luck. Every interval is 95%.</p>
-      ${ctx.filterBar()}
       <section class="block">
         <h2>Trades and robberies ${ctx.info("net_graph", "Network graph")}</h2>
         <div class="net-head"><div class="seg" role="group" aria-label="Layer">
