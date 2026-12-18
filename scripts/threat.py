@@ -1,6 +1,6 @@
 """Threat index: who looks most dangerous from what the table can see, and three badges built on it.
 
-Reads data/replay_events.json (decoder v4: per-seat reach, ports and income by resource in the state rows). Seats in the logs are 1-based;
+Reads data/replay_events.json (decoder v6, including corrected island routes). Seats in the logs are 1-based;
 ev["seats"][s - 1] is the player id in seat s. Guests and bots are seats like anyone else (they can be the
 threat, and they count as alternatives), but never get a row.
 
@@ -11,8 +11,8 @@ Public features per seat, at every state row (after each roll and at each turn e
     income_gold   the same, from gold hexes only (each card is a free pick, so it is its own sign)
     reach         pips over the legal settlement corners within 2 new roads or ships, gold hexes left out
     reach_gold    the gold pips on those corners
-    reach_island  the island bonus (VP) the seat would get for its next new island, when one of those
-                  corners is on an island that would earn it; else 0
+    reach_island  next new-island bonus VP if a legal site is within 0–2 new segments, else 0.
+                  Its separate search accounts for open water, route type and the pirate (island_reach.py).
     reach_port    port types the seat does not have yet with a port corner among those corners
     port_31       1 with a building on a 3:1 port
     port_21       income per roll in the resources the seat holds a 2:1 port for (a 2:1 port is worth
