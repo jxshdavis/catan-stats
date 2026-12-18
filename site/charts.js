@@ -1036,7 +1036,7 @@
   else bindInfo();
 
   window.Charts = {
-    lineChart, barChart, Tip, svgEl, esc, niceTicks,
+    lineChart, barChart, Tip, svgEl, esc, niceTicks, responsive,
     forestPlot, coefPlot, statTile, nullBars, markHist, stepChart, heatMatrix, funnelPlot,
     levelRate, rateSeries, arrow, markerLegend, infoButton, bindInfo,
   };

@@ -31,6 +31,117 @@
       <a class="open-game" href="${href}">View game ${icon("right",16)}</a>`;
   }
 
+  // First successful Pages deployment, 2026-10-11 at 20:04 UTC (run 38170602933).
+  // Game dates are calendar dates. Use UTC arithmetic to keep Sundays fixed across DST.
+  const DAY = 86400000, LAUNCH = Date.UTC(2026, 9, 11);
+  const dayOf = g => Date.parse(g.date + "T00:00:00Z");
+  const dateText = (ms, opts) => new Date(ms).toLocaleDateString("en-US", {timeZone:"UTC", ...opts});
+  const fullDate = ms => dateText(ms, {month:"short",day:"numeric",year:"numeric"});
+  const countText = n => n + (n===1 ? " game" : " games");
+
+  function frequencyBins(days, first, last, monthly) {
+    const start = time => {
+      const d = new Date(time);
+      return monthly ? Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1) : time-d.getUTCDay()*DAY;
+    };
+    const bins = new Map();
+    for(let t=start(first);t<=last;) {
+      const d = new Date(t);
+      const next = monthly ? Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1) : t+7*DAY;
+      bins.set(t,{start:t,end:next,count:0});
+      t=next;
+    }
+    for(const time of days) bins.get(start(time)).count++;
+    return [...bins.values()];
+  }
+
+  function drawFrequency(c, state) {
+    const section=c.main.querySelector("#sec-frequency");
+    const plot=section.querySelector(".chart");
+    const buttons=section.querySelectorAll("[data-interval]");
+    // Keep the same window under all filters, including weeks without a game.
+    const all=c.ROOT.views.all.games.map(dayOf), days=c.S.games.map(dayOf);
+    const first=Math.min(...all), last=Math.max(...all);
+    const before=days.filter(t=>t<LAUNCH).length, since=days.length-before;
+    const rate=(n,span)=>(n*7*DAY/span).toFixed(2);
+    const summary=section.querySelector(".frequency-summary");
+    summary.innerHTML=first<LAUNCH && last>=LAUNCH
+      ? `<span>Before launch <b>${rate(before,LAUNCH-first)}</b> games/week · ${countText(before)}</span>
+         <span>Since launch <b>${rate(since,last+DAY-LAUNCH)}</b> games/week · ${countText(since)}</span>`
+      : countText(days.length);
+    const {svgEl, responsive}=c.Charts;
+
+    function render(interval) {
+      const monthly=interval==="month", unit=monthly?"month":"week";
+      buttons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.interval===interval)));
+      section.querySelector(".frequency-foot").textContent=
+        fullDate(first)+" – "+fullDate(last)+" · "+(monthly?"Calendar months":"Weeks start on Sunday")+" · Includes periods with no games";
+      const bins=frequencyBins(days,Math.min(first,LAUNCH),Math.max(last,LAUNCH),monthly);
+      const start=bins[0].start, end=bins.at(-1).end;
+      const peak=Math.max(1,...bins.map(b=>b.count));
+      const step=Math.ceil(peak/5), ceiling=Math.ceil(peak/step)*step;
+      responsive(plot, width=>{
+        const left=26, right=width-6, top=38, bottom=width<520?192:228;
+        const x=t=>left+(t-start)/(end-start)*(right-left);
+        const y=n=>bottom-n/ceiling*(bottom-top);
+        const svg=svgEl("svg",{viewBox:`0 0 ${width} ${bottom+32}`,role:"group",
+          "aria-label":`Games per ${unit} from ${fullDate(first)} to ${fullDate(last)}. Site launched ${fullDate(LAUNCH)}. Use the arrow keys to explore.`},plot);
+        const text=(x,y,label,anchor="start",cls="")=>{
+          svgEl("text",{x,y,"text-anchor":anchor,class:cls},svg).textContent=label;
+        };
+        const marker=x(LAUNCH), alignLeft=marker>width/2;
+        if(width>=600) text(left,17,"Games per "+unit,"start","lbl");
+        for(let n=0;n<=ceiling;n+=step) {
+          svgEl("line",{x1:left,x2:right,y1:y(n),y2:y(n),stroke:n?"var(--hair)":"var(--axis)"},svg);
+          text(left-9,y(n)+4,n,"end");
+        }
+        // Position calendar labels on the same continuous scale as the launch line.
+        const months=(end-start)/(30.44*DAY);
+        const stride=[1,2,3,6,12,24,48].find(s=>(right-left)*s/months>=104)||60;
+        const edgeLabel=t=>dateText(t,{month:"short",year:"numeric"});
+        text(left,bottom+22,edgeLabel(first));
+        let lastLabel=left;
+        const d=new Date(first);
+        for(let m=d.getUTCMonth()+1;;m++) {
+          const t=Date.UTC(d.getUTCFullYear(),m,1);
+          if(t>last)break;
+          if(m%stride!==0 || x(t)-lastLabel<90 || right-x(t)<90)continue;
+          text(x(t),bottom+22,m%12===0?edgeLabel(t):dateText(t,{month:"short"}),"middle");
+          lastLabel=x(t);
+        }
+        if(edgeLabel(first)!==edgeLabel(last))text(right,bottom+22,edgeLabel(last),"end");
+
+        const bars=bins.map(({start:a,end:b,count},i)=>{
+          const w=x(b)-x(a), gap=Math.min(monthly?4:2,w*.2);
+          const lo=Math.max(a,first), hi=Math.min(b-DAY,last);
+          const short={month:"short",day:"numeric"};
+          const range=lo>hi?"Outside recorded dates":lo===hi?fullDate(lo):dateText(lo,short)+" – "+fullDate(hi);
+          const label=countText(count);
+          const g=svgEl("g",{class:"frequency-bin",tabindex:i===bins.length-1?0:-1,role:"img",
+            "aria-label":range+", "+label,"data-tip":`<b>${range}</b><br>${label}`},svg);
+          svgEl("rect",{x:x(a),y:top,width:w,height:bottom-top,class:"frequency-hit"},g);
+          if(count)svgEl("rect",{x:x(a)+gap/2,y:y(count),width:w-gap,height:bottom-y(count),
+            rx:Math.min(2,w/5),class:"frequency-bar"},g);
+          return g;
+        });
+        svg.addEventListener("keydown",e=>{
+          const i=bars.indexOf(e.target);
+          if(i<0 || !["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;
+          e.preventDefault();
+          const n=e.key==="Home"?0:e.key==="End"?bars.length-1:i+(e.key==="ArrowRight"?1:-1);
+          if(bars[n]){bars[i].setAttribute("tabindex",-1);bars[n].setAttribute("tabindex",0);bars[n].focus();}
+        });
+        svgEl("line",{x1:marker,x2:marker,y1:13,y2:bottom+2,class:"launch-line"},svg);
+        svgEl("circle",{cx:marker,cy:13,r:3.6,class:"launch-dot"},svg);
+        const label=(Math.max(marker,width-marker)<192?"Launch · ":"Site launched · ")+fullDate(LAUNCH);
+        text(marker+(alignLeft?-9:9),17,label,alignLeft?"end":"start","launch-label");
+      });
+    }
+    buttons.forEach(b=>b.onclick=()=>render(b.dataset.interval));
+    render(state.frequency || "week");
+  }
+
+
   function render(c, {table,copy,note,recent,trend,calendar,stories,awards,records,answers,tonight}) {
     const browse = c.S.games.length>1;
     return `<div class="dash">
@@ -70,11 +181,24 @@
     ${stories}
     ${records}
     ${awards}
-    ${answers}`;
+    ${answers}
+    <section id="sec-frequency" class="block frequency" aria-labelledby="frequency-heading">
+      <div class="frequency-head">
+        <h2 id="frequency-heading">Game frequency</h2>
+        <div class="seg" role="group" aria-label="Group games by">
+          <button type="button" data-interval="week">Weekly</button>
+          <button type="button" data-interval="month">Monthly</button>
+        </div>
+      </div>
+      <p class="frequency-summary"></p>
+      <div class="chart"></div>
+      <p class="frequency-foot"></p>
+    </section>`;
   }
 
   function snapshot(root) {
     return {
+      frequency: root.querySelector("[data-interval][aria-pressed=true]")?.dataset.interval,
       game: Number(root.querySelector("#result-body")?.dataset.index || 0),
       expanded: !!root.querySelector(".standings.expanded"),
       tonight: !!root.querySelector("#next-game:not([hidden])"),
@@ -84,6 +208,7 @@
   }
 
   function attach(c,headline,scope,state) {
+    drawFrequency(c,state);
     const root=c.main, standings=root.querySelector(".standings");
     const one = q => root.querySelector(q);
     const more=one(".show-stats");

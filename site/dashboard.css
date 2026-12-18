@@ -380,3 +380,29 @@ body.has-rail .view-pop .sb-spacer {display:block}
  .rail-body>h1 {font-size:32px;line-height:1.1;}
 }
 @media(max-width:364px) {.p-grid{grid-template-columns:1fr}}
+
+/* Played games over calendar time. */
+.frequency {--launch:light-dark(#c02f32,#ff8080)}
+.frequency-head,.frequency-summary {display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap}
+.frequency-head {justify-content:space-between}
+.frequency-head h2 {margin:0}
+.frequency .frequency-summary {margin:10px 0 4px;color:var(--ink-2);font-size:14px;font-variant-numeric:tabular-nums}
+.frequency-summary b {color:var(--ink);font-weight:650}
+.frequency-summary span+span {padding-left:22px;border-left:1px solid var(--axis)}
+.frequency .chart {padding:8px 0 0}
+.frequency-bar {fill:var(--data)}
+.frequency-hit {fill:transparent}
+.frequency-bin:is(:hover,:focus) .frequency-bar {fill:var(--ink)}
+.frequency-bin:is(:hover,:focus) .frequency-hit {fill:var(--data);fill-opacity:.12}
+.frequency .chart .launch-label,.frequency .launch-dot {fill:var(--launch);font-weight:630}
+.launch-line {stroke:var(--launch);stroke-width:2}
+.frequency :is(.launch-label,.launch-dot,.launch-line) {pointer-events:none}
+.frequency .frequency-foot {font-size:12px;margin:0;color:var(--muted)}
+@media(max-width:620px) {
+  .frequency-summary {display:grid;gap:3px}
+  .frequency-summary span+span {padding:0;border:0}
+  .frequency .frequency-summary {font-size:13px}
+  .frequency-head {gap:6px}
+  .frequency .seg button {font-size:12px;padding:4px 8px}
+  .frequency .chart text {font-size:11px}
+}

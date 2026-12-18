@@ -1976,7 +1976,7 @@
     const topic = TP.topic(page);
     // How many path parts pick the page; one more picks a section on it.
     const n = topic || page === "players" || (Pages[page] && Pages[page].sections) ? 1 : page === "player" || page === "game" ? 2 : parts.length;
-    const sec = page === "h2h" ? "h2h" : parts[n];
+    const sec = page === "h2h" ? "h2h" : page === "" ? qs.get("section") : parts[n];
     const key = `${page === "h2h" ? "players" : parts.slice(0, n).join("/")}|${view}`;
     // Filter links change the query on the current page. Keep the picker in place
     // during those updates, including when the page URL points to a section.
