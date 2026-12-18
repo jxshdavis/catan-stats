@@ -726,6 +726,12 @@
    "headline": "ND rallies from 5 VP down to topple JD",
    "recap": "ND came back from 5 VP down to win 15 to 13, sealing it on turn 90 with a settlement and an island bonus. For most of the night it looked like JD's game: JD took the first lead on turn 11, held Longest Road from turn 19, spent 61% of the game in sole lead and by turn 71 was within 3 of winning with ND 4 VP behind. The game's only lead change came on turn 78, when ND built a city and took Largest Army in one turn for a 4 VP swing and a 12 to 11 lead. JD's chase wasn't helped by 24 cards discarded to 7s, the most at the table. ND won on dice that paid exactly the expected 92 cards, while the robber blocked 20 of ND's cards.",
    "model": "claude-opus-5-5"
+  },
+  "2026-12-16-a": {
+   "hash": "77200330b4f76efc",
+   "headline": "ND Wins It on Final Turn With Largest Army",
+   "recap": "ND won it on the final turn, taking Largest Army to go ahead 8 to 7 and finishing on 10 with 2 VP cards in hand. MS had spent the most time in front, taking Longest Road and the lead 5 to 4 on turn 32 and rolling the hottest dice at the table, 19 cards above expectation, despite having 6 cards stolen. JD had the best opening and the first lead on turn 15, then went cold and discarded 12 cards to 7s on the way to last place. ND led for 2% of the game, which turned out to be the 2% that counted.",
+   "model": "claude-opus-5-5"
   }
  }
 }
