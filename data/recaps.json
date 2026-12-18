@@ -732,6 +732,18 @@
    "headline": "ND Wins It on Final Turn With Largest Army",
    "recap": "ND won it on the final turn, taking Largest Army to go ahead 8 to 7 and finishing on 10 with 2 VP cards in hand. MS had spent the most time in front, taking Longest Road and the lead 5 to 4 on turn 32 and rolling the hottest dice at the table, 19 cards above expectation, despite having 6 cards stolen. JD had the best opening and the first lead on turn 15, then went cold and discarded 12 cards to 7s on the way to last place. ND led for 2% of the game, which turned out to be the 2% that counted.",
    "model": "claude-opus-5-5"
+  },
+  "2026-12-17-a": {
+   "hash": "3fb1ae7920295557",
+   "headline": "JD edges ND by 1 on the final turn",
+   "recap": "JD won 14 to 13 on the final turn, taking Largest Army at turn 72 to finish 1 VP ahead of ND. At turn 69 it looked like ND's game: ND was within 3 of winning, held Longest Road and sat 4 VP clear of JD. JD answered at turn 70 with a settlement and an island bonus, a 3 VP swing, then finished it at turn 72. The robber was busy all game: JD stole 7 cards and still had 11 blocked, while ND, who led alone longer than anyone, was robbed of 6.",
+   "model": "claude-opus-5-5"
+  },
+  "2026-12-17-b": {
+   "hash": "e9622fcae8e6a356",
+   "headline": "ND Snatches Longest Road, and Game, on Final Turn",
+   "recap": "ND won it on the final turn after trailing DH 11 to 10 since turn 68, taking Longest Road from DH to go up 12 to 9 on the board and then revealing 2 VP cards to finish on 14. The lead changed hands 3 times. JD led first, DH held the lead longest on the back of a 24 dot opening, and ND's play of the game on turn 46, a settlement and an island bonus, swung 4 VP and put ND ahead 8 to 7. ND had the hottest dice at +6 cards and was also the most robbed, losing 10 cards, which turned out not to matter much. DH had taken Longest Road on turn 59 and led for 30% of the game, but finished on 9 with the road gone and 8 cards discarded to 7s.",
+   "model": "claude-opus-5-5"
   }
  }
 }
