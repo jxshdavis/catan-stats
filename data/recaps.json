@@ -762,6 +762,12 @@
    "headline": "ND Settles an Island, Then Flips 2 Hidden Points",
    "recap": "ND won game 127 by 14 to 10, closing it out on turn 82 with a city and 2 hidden VP cards. The lead went back and forth between ND and LD all night. LD held it alone for 43% of the game, rolling the hottest dice at the table, and also lost 14 cards to robbers, more than anyone. The game turned on turn 76: ND built a settlement that came with an island bonus, a 3 VP swing that put ND ahead 11 to 10 for good. JD finished 18 cards behind what the dice should have paid, played 4 knights to take Largest Army on turn 74, and finished third without leading for a single turn.",
    "model": "claude-opus-5-5"
+  },
+  "2026-12-19-a": {
+   "hash": "5ad3e2d831cd7410",
+   "headline": "JD Comes From Behind to Win on Final Turn",
+   "recap": "JD won game 128 on the final turn, landing a settlement and an island bonus to reach 14, 1 VP clear of ND. JD led alone for only 1% of the game, on dice that paid out 60 cards against 72 expected. The comeback started with Largest Army on turn 61 and the play of the game on turn 65, also a settlement and an island bonus, which swung 3 VP. In the closing turns LD and MS kept trading Longest Road and the lead back and forth. Meanwhile ND, who had the hottest dice and looked like the biggest threat going into the last turn, finished 1 short, and JD's 2 VP cards stayed out of sight until the end.",
+   "model": "claude-opus-5-5"
   }
  }
 }
