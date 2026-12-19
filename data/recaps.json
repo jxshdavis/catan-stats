@@ -744,6 +744,24 @@
    "headline": "ND Snatches Longest Road, and Game, on Final Turn",
    "recap": "ND won it on the final turn after trailing DH 11 to 10 since turn 68, taking Longest Road from DH to go up 12 to 9 on the board and then revealing 2 VP cards to finish on 14. The lead changed hands 3 times. JD led first, DH held the lead longest on the back of a 24 dot opening, and ND's play of the game on turn 46, a settlement and an island bonus, swung 4 VP and put ND ahead 8 to 7. ND had the hottest dice at +6 cards and was also the most robbed, losing 10 cards, which turned out not to matter much. DH had taken Longest Road on turn 59 and led for 30% of the game, but finished on 9 with the road gone and 8 cards discarded to 7s.",
    "model": "claude-opus-5-5"
+  },
+  "2026-12-18-a": {
+   "hash": "008a9a0219c6fdb0",
+   "headline": "LD Rallies From 3 Down, Wins by 1",
+   "recap": "LD won game 125 with a city on the final turn, reaching 14 while JD and ND both stopped on 13. JD had pulled ahead 12 to 9 on turn 74, leaving LD 3 VP behind, before LD answered on turn 88 with a city, a settlement and an island bonus in a single turn, a 4 VP swing that retook the lead 13 to 12. LD had come in with the best opening at 22 dots and ran the hottest dice at +9 cards, so the rally was at least well funded. ND never led outright but finished on 13 anyway, with 3 VP cards and 22 cards discarded to sevens.",
+   "model": "claude-opus-5-5"
+  },
+  "2026-12-18-b": {
+   "hash": "28cafe813e093567",
+   "headline": "ND seizes Largest Army on final turn to win",
+   "recap": "ND won it on the final turn, taking Largest Army on turn 74 and finishing on 14 with 2 hidden VP cards among the points. At their worst, ND trailed by 6. On turn 59, LD got within 3 of winning with ND 5 behind, and ND answered on turn 60 with a settlement and an island bonus, a 3 VP swing. LD had the best opening and led for 54% of the game, but had 10 cards stolen and then lost Longest Road to JD on turn 73, one turn before the finish. ND rolled the hottest dice, 6 cards over expectation, while JD ran 12 short, and ND led for just 7% of the game, which turned out to be the right 7%.",
+   "model": "claude-opus-5-5"
+  },
+  "2026-12-18-c": {
+   "hash": "774066e230f49990",
+   "headline": "ND Settles an Island, Then Flips 2 Hidden Points",
+   "recap": "ND won game 127 by 14 to 10, closing it out on turn 82 with a city and 2 hidden VP cards. The lead went back and forth between ND and LD all night. LD held it alone for 43% of the game, rolling the hottest dice at the table, and also lost 14 cards to robbers, more than anyone. The game turned on turn 76: ND built a settlement that came with an island bonus, a 3 VP swing that put ND ahead 11 to 10 for good. JD finished 18 cards behind what the dice should have paid, played 4 knights to take Largest Army on turn 74, and finished third without leading for a single turn.",
+   "model": "claude-opus-5-5"
   }
  }
 }
