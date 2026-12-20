@@ -768,6 +768,12 @@
    "headline": "JD Comes From Behind to Win on Final Turn",
    "recap": "JD won game 128 on the final turn, landing a settlement and an island bonus to reach 14, 1 VP clear of ND. JD led alone for only 1% of the game, on dice that paid out 60 cards against 72 expected. The comeback started with Largest Army on turn 61 and the play of the game on turn 65, also a settlement and an island bonus, which swung 3 VP. In the closing turns LD and MS kept trading Longest Road and the lead back and forth. Meanwhile ND, who had the hottest dice and looked like the biggest threat going into the last turn, finished 1 short, and JD's 2 VP cards stayed out of sight until the end.",
    "model": "claude-opus-5-5"
+  },
+  "2026-12-19-b": {
+   "hash": "1aa29830dd8f166d",
+   "headline": "LD Snatches Longest Road Late, Pulls Away to 15",
+   "recap": "LD won with 15 VP on turn 90 by taking Largest Army and building a settlement for an island bonus on the same turn. The lead changed hands 6 times, and Longest Road moved just as often: JD took it on turn 56, ND took it from JD on turn 73, and LD took it from ND on turn 87. That last move was the play of the game, a 3 VP swing that put LD ahead 10 to 9 just 2 turns after ND had grabbed the lead despite the coldest dice at the table. JD led for longer than anyone and finished second on 10, with 28 cards blocked by the robber along the way.",
+   "model": "claude-opus-5-5"
   }
  }
 }
