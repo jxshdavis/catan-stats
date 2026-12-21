@@ -780,6 +780,12 @@
    "headline": "ND snatches Longest Road, ends JD's long reign",
    "recap": "ND reached 14 on turn 72 to win by 2, despite holding the sole lead for only 8% of the game. JD led for 79% of it and had held Longest Road since turn 26, until ND took the road away on turn 63 for a 4 VP swing and a 10 to 8 lead. JD answered on turn 65 to go back up 11 to 10, but ND claimed Largest Army on turn 69 and did not give the lead back. JD's dice ran 13 cards hot all game, and the robber blocked 15 of JD's cards, apparently in disagreement.",
    "model": "claude-opus-5-5"
+  },
+  "2026-12-20-b": {
+   "hash": "2c8d4324d88e1660",
+   "headline": "LD Leads Just 6% of Game, Wins It Anyway",
+   "recap": "LD won by taking Longest Road from ND on turn 64 and turning over a hidden VP card to reach 14, despite once trailing by 5 VP and holding the sole lead for only 6% of the game. The comeback came on turn 61, when Largest Army, a settlement and an island bonus made a 5 VP swing and put LD ahead 11 to 10. JD spent the longest stretch in the lead after taking it on turn 18, but had the coldest dice at the table and saw 9 cards blocked by the robber, then slid to third once ND took Longest Road and the lead on turn 44. ND finished second, 4 VP back, with 2 VP cards of their own, and LD finished holding both Longest Road and Largest Army.",
+   "model": "claude-opus-5-5"
   }
  }
 }
