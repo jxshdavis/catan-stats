@@ -1,0 +1,37 @@
+/* Start a game: the one chunky, physical control on the site. A brick-red key with a deep edge under it;
+   pushing it sinks the face into the edge. */
+#start-game {margin-top:18px}
+.start-btn {
+  --face:#b8473f; --edge:#7a2a24; --depth:8px;
+  display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;
+  border-radius:14px;
+  transform:translateY(0);
+  box-shadow:0 var(--depth) 0 var(--edge),0 calc(var(--depth) + 6px) 14px rgba(22,21,20,.22);
+  transition:transform .08s ease-out,box-shadow .08s ease-out;
+  -webkit-tap-highlight-color:transparent;
+  margin-bottom:var(--depth);
+}
+.start-face {
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:16px 18px 15px;border-radius:14px;
+  background:linear-gradient(180deg,#c95a51 0%,var(--face) 60%,#a93f37 100%);
+  color:#faf9f6;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.28),inset 0 -2px 0 rgba(0,0,0,.12);
+}
+.start-label {font-family:var(--serif);font-size:24px;font-weight:600;letter-spacing:.01em;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.start-sub {font-size:12px;opacity:.85}
+.start-btn:hover {transform:translateY(-1px);box-shadow:0 calc(var(--depth) + 1px) 0 var(--edge),0 calc(var(--depth) + 8px) 16px rgba(22,21,20,.24)}
+.start-btn:active {transform:translateY(calc(var(--depth) - 1px));box-shadow:0 1px 0 var(--edge),0 2px 4px rgba(22,21,20,.2)}
+.start-btn:focus-visible {outline:2px solid var(--ink);outline-offset:4px}
+@media (prefers-reduced-motion: reduce) {.start-btn {transition:none}}
+
+.start-panel {margin-top:14px;padding-top:12px;border-top:1px solid var(--hair);font-size:14px}
+.start-panel label {display:block;color:var(--ink-2);margin-bottom:6px}
+.start-row {display:flex;gap:8px;margin-bottom:8px}
+.start-row input {flex:1;min-width:0;font:inherit;padding:8px 10px;border:1px solid var(--axis);border-radius:var(--radius);background:var(--surface);color:var(--ink)}
+.start-row button {font:inherit;padding:8px 12px;border:1px solid var(--axis);border-radius:var(--radius);background:var(--page);color:var(--ink);cursor:pointer}
+.start-row .start-send {background:var(--ink);color:var(--page);border-color:var(--ink);flex:1}
+.start-row button:hover {background:var(--wash)}
+.start-row .start-send:hover {background:var(--ink);opacity:.85}
+.start-msg {margin:4px 0 0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.start-msg:empty {display:none}
