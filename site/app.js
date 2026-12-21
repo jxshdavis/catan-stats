@@ -469,7 +469,6 @@
       if (k === sortK) sortDir = -sortDir; else { sortK = k; sortDir = 1; }
       sortRows();
     });
-    if (window.StartGame) StartGame.mount(document.getElementById("start-game"), { champ: P[latestGame.winner] ? P[latestGame.winner].name : "" });
     const copyBtn = document.getElementById("copy-standings");
     copyBtn.addEventListener("click", async () => {
       const ok = await copyText(standingsText());

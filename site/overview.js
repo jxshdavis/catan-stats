@@ -172,7 +172,6 @@
         <button class="tonight-open" type="button" aria-expanded="false" aria-controls="next-game">
           ${icon("players",17)} Tonight’s table ${icon("down",15)}
         </button>
-        <div id="start-game"></div>
       </aside>
     </div>
     <div id="next-game" hidden>${tonight}</div>
