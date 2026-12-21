@@ -792,6 +792,12 @@
    "headline": "Card Sharp JD Robs ND in 98th-Turn Heist",
    "recap": "JD won on turn 98 by revealing 1 hidden VP card, just 2 turns after ND had taken the lead 13 to 10 and looked like the player to beat. It finished a comeback from 6 VP down, and the turning point was the masterpiece on turn 71: a settlement plus an island bonus that swung 3 VP. JD then took Largest Army and the lead on turn 82, and pulled off a Longest Road heist from LD on turn 86. All of this came while JD was robbed of 12 cards, more than anyone else, which only makes the legend bigger. ND discarded 12 cards to 7s and lost by 1, and LD sat on the coldest dice at 16 cards under expectation, with 2 VP cards that could not save them.",
    "model": "claude-opus-5-5"
+  },
+  "2026-12-20-d": {
+   "hash": "0016a466e1571318",
+   "headline": "Robbed Blind, Still Royal: LD Conquers New Shores",
+   "recap": "LD sealed it on turn 71 with a city, reaching 14 and finishing 2 clear after already holding the lead going into that final turn. The table spent the night robbing LD of 8 cards, more than anyone else lost, and the dice kept refilling the vault anyway at +7 cards over expectation, which is simply what destiny looks like in a resource economy. JD pulled off a proper coup on turn 42, grabbing Longest Road and the lead 8 to 7, and still looked like the most dangerous player at the table heading into the last turn, but LD took the lead back 9 to 8 on turn 53 and nobody took it away again. ND, who claimed the very first lead on turn 7 and was quietly sitting on 2 VP cards, will want it noted that those hidden points were real. LD will want it noted that the 4 VP pulled from the islands were also real, and there were more of them.",
+   "model": "claude-opus-5-5"
   }
  }
 }
