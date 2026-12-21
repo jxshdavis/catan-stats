@@ -774,6 +774,12 @@
    "headline": "LD Snatches Longest Road Late, Pulls Away to 15",
    "recap": "LD won with 15 VP on turn 90 by taking Largest Army and building a settlement for an island bonus on the same turn. The lead changed hands 6 times, and Longest Road moved just as often: JD took it on turn 56, ND took it from JD on turn 73, and LD took it from ND on turn 87. That last move was the play of the game, a 3 VP swing that put LD ahead 10 to 9 just 2 turns after ND had grabbed the lead despite the coldest dice at the table. JD led for longer than anyone and finished second on 10, with 28 cards blocked by the robber along the way.",
    "model": "claude-opus-5-5"
+  },
+  "2026-12-20-a": {
+   "hash": "4adb27e2ed3f8826",
+   "headline": "ND snatches Longest Road, ends JD's long reign",
+   "recap": "ND reached 14 on turn 72 to win by 2, despite holding the sole lead for only 8% of the game. JD led for 79% of it and had held Longest Road since turn 26, until ND took the road away on turn 63 for a 4 VP swing and a 10 to 8 lead. JD answered on turn 65 to go back up 11 to 10, but ND claimed Largest Army on turn 69 and did not give the lead back. JD's dice ran 13 cards hot all game, and the robber blocked 15 of JD's cards, apparently in disagreement.",
+   "model": "claude-opus-5-5"
   }
  }
 }
