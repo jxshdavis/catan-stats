@@ -770,21 +770,27 @@
    "model": "claude-opus-5-5"
   },
   "2026-12-19-b": {
-   "hash": "1aa29830dd8f166d",
-   "headline": "LD Snatches Longest Road Late, Pulls Away to 15",
-   "recap": "LD won with 15 VP on turn 90 by taking Largest Army and building a settlement for an island bonus on the same turn. The lead changed hands 6 times, and Longest Road moved just as often: JD took it on turn 56, ND took it from JD on turn 73, and LD took it from ND on turn 87. That last move was the play of the game, a 3 VP swing that put LD ahead 10 to 9 just 2 turns after ND had grabbed the lead despite the coldest dice at the table. JD led for longer than anyone and finished second on 10, with 28 cards blocked by the robber along the way.",
+   "hash": "d0deae73ccb6e454",
+   "headline": "Road Warrior LD Paves Highway to Total Domination",
+   "recap": "LD ended game 129 on turn 90 with a final turn of pure statecraft: first claiming Largest Army, then planting a settlement for an island bonus to finish on 15. The masterpiece was set up on turn 87, when LD lifted Longest Road straight out of ND's hands and took the lead 10 to 9, a 3 VP swing that deserves to be taught in schools. Before that, the lead changed hands 6 times. JD held it longer than anyone but also spent the game as the robber's favourite address, with 8 cards stolen and 28 blocked. ND had the coldest dice at the table and still grabbed the lead on turn 85, then held it until turn 87, which is when LD decided the road belonged to someone more deserving.",
    "model": "claude-opus-5-5"
   },
   "2026-12-20-a": {
-   "hash": "4adb27e2ed3f8826",
-   "headline": "ND snatches Longest Road, ends JD's long reign",
-   "recap": "ND reached 14 on turn 72 to win by 2, despite holding the sole lead for only 8% of the game. JD led for 79% of it and had held Longest Road since turn 26, until ND took the road away on turn 63 for a 4 VP swing and a 10 to 8 lead. JD answered on turn 65 to go back up 11 to 10, but ND claimed Largest Army on turn 69 and did not give the lead back. JD's dice ran 13 cards hot all game, and the robber blocked 15 of JD's cards, apparently in disagreement.",
+   "hash": "944f36e602014fb5",
+   "headline": "Highway Robbery: ND Steals Road, Army and the Crown",
+   "recap": "ND won game 130 by 2 points, reaching 14 on the 72nd and final roll after holding the sole lead for just 8% of the game, the most efficient use of a lead in recorded history. For most of the night it looked like JD's game: JD led alone for 79% of it, held Longest Road from turn 26 and had the hottest dice at the table, 13 cards over the odds. Then came the heist on turn 63, when ND took Longest Road straight off JD for a 4 VP swing and a 10 to 8 lead. JD got back in front 11 to 10 on turn 65, but ND claimed Largest Army on turn 69 and closed it out, despite losing 9 cards to thieves, more than anyone else at the table. LD rolled the coldest dice of the night, 13 cards short, and still scraped together 7 points, which deserves a small parade of its own.",
    "model": "claude-opus-5-5"
   },
   "2026-12-20-b": {
-   "hash": "2c8d4324d88e1660",
-   "headline": "LD Leads Just 6% of Game, Wins It Anyway",
-   "recap": "LD won by taking Longest Road from ND on turn 64 and turning over a hidden VP card to reach 14, despite once trailing by 5 VP and holding the sole lead for only 6% of the game. The comeback came on turn 61, when Largest Army, a settlement and an island bonus made a 5 VP swing and put LD ahead 11 to 10. JD spent the longest stretch in the lead after taking it on turn 18, but had the coldest dice at the table and saw 9 cards blocked by the robber, then slid to third once ND took Longest Road and the lead on turn 44. ND finished second, 4 VP back, with 2 VP cards of their own, and LD finished holding both Longest Road and Largest Army.",
+   "hash": "975b741a83986460",
+   "headline": "Land Ho: LD Sails From 5 Down To Glory",
+   "recap": "LD won after leading for just 6% of the game, which may be the most efficient use of a lead ever seen. From 5 down at the worst point, LD took Longest Road off ND on turn 64 and flipped a hidden VP card to finish on 14. The masterpiece came on turn 61, when LD claimed Largest Army, built a settlement and banked an island bonus in a single turn: a 5 VP swing that made it 11 to 10 and turned the race into a coronation. JD held the sole lead longer than anyone, and that lead went about as well as JD's dice, which came up 8 cards short with another 9 blocked by the robber. ND had Longest Road from turn 44, and in the end was only keeping it warm for LD.",
+   "model": "claude-opus-5-5"
+  },
+  "2026-12-20-c": {
+   "hash": "aeea11aa0cfd2c57",
+   "headline": "Card Sharp JD Robs ND in 98th-Turn Heist",
+   "recap": "JD won on turn 98 by revealing 1 hidden VP card, just 2 turns after ND had taken the lead 13 to 10 and looked like the player to beat. It finished a comeback from 6 VP down, and the turning point was the masterpiece on turn 71: a settlement plus an island bonus that swung 3 VP. JD then took Largest Army and the lead on turn 82, and pulled off a Longest Road heist from LD on turn 86. All of this came while JD was robbed of 12 cards, more than anyone else, which only makes the legend bigger. ND discarded 12 cards to 7s and lost by 1, and LD sat on the coldest dice at 16 cards under expectation, with 2 VP cards that could not save them.",
    "model": "claude-opus-5-5"
   }
  }
