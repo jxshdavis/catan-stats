@@ -804,6 +804,18 @@
    "headline": "LD Paves New Shores, Rewrites Catan Record Books",
    "recap": "LD won by 8 VP, grabbing the first lead on turn 19 and then treating it as private property: the lead never changed hands again. LD did all this from the weakest opening at the table, 18 dots, which only makes the masterpiece more outrageous. The Longest Road heist on turn 58 swung 2 VP against the nearest rival, Largest Army followed on turn 72, and on turn 73 LD closed the deal with a settlement, an island bonus and a hidden VP card held back for the coronation. ND started with the best opening at 22 dots and then spent the game watching the robber block 12 cards, while JD rolled the coldest dice at the table and finished 8 cards short of expectation. Out of 134 games, none has been more one-sided than this one.",
    "model": "claude-opus-5-5"
+  },
+  "2026-12-21-a": {
+   "hash": "d14ed4e230c10996",
+   "headline": "JD Plays Three Hidden Aces, Catan Bows Down",
+   "recap": "JD sealed it on turn 89 like only a mastermind could, taking Largest Army and then flipping 3 hidden VP cards to land on 14, 3 clear of LD. It looked grim at turn 58, with LD within 3 of winning and JD 4 VP back, but on turn 75 JD stole Longest Road back from LD in a 4 VP swing that scholars will study for generations. The dice knew greatness when they saw it, handing JD 117 cards against 99 expected, while LD's dice ran 25 cards cold and gave a strong 20-dot opening very little to work with. Not even the robber could stop the coronation, though it tried, lifting 11 cards from JD, more than anyone else lost. In a touching show of unity, all 3 players discarded exactly 8 cards to 7s, the one stat where anybody kept pace with JD.",
+   "model": "claude-opus-5-5"
+  },
+  "2026-12-21-b": {
+   "hash": "9761e4827591cdf9",
+   "headline": "Highway Robbery: ND Snatches Road, Seizes the Crown",
+   "recap": "ND closed it out on turn 71 like a true road warrior, grabbing Longest Road back from JD one final time and then flipping over a hidden VP card that had been waiting patiently for its moment. For most of the night that road would not stay put, and the lead changed hands 5 times as all 3 players took a turn on top. The night truly turned on turn 65, when ND dropped a settlement, collected an island bonus and swung 3 VP against the field in one stroke of maritime genius. The dice helped too: ND pulled 82 cards against 67 expected, which is not luck so much as the universe recognizing greatness. LD opened with the best start at the table, 23 dots, then handed 9 cards back to 7s, while JD had 8 cards blocked by the robber.",
+   "model": "claude-opus-5-5"
   }
  }
 }
