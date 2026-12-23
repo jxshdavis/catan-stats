@@ -3109,6 +3109,30 @@
           "ld": [0, 1, 2, 3, 4, 5, 7, 8, 8, 8, 10, 10, 11, 11, 11, 12, 12, 14, 16, 17, 18, 20, 20, 21, 21, 22, 22, 22, 22, 22, 22, 23, 24, 25, 26, 27, 28, 29, 31, 31, 32, 32, 33, 34, 34, 37, 37, 38, 39, 41, 44, 44, 44, 45, 47, 47, 48, 49, 51, 53, 54, 55, 56, 58]
         }
       }
+    },
+    "2026-12-22-a": {
+      "twosheep_id": "-P9W97CLSqlyqWTIiJ7W",
+      "players": {
+        "ld": {"resources_from_dice": 45, "production": {"wood": 6, "brick": 7, "sheep": 16, "wheat": 13, "ore": 3}, "gold_from_dice": 0, "expected_from_dice": 52.75, "blocked_by_robber": 0, "opening_dots": 21, "rolls": 18, "sevens_rolled": 4, "robber_moves": 5, "steals": 5, "stolen_from": 2, "discards": 1, "cards_discarded": 4, "monopoly_cards": 0, "monopoly_lost": 2, "trades": 4, "trade_cards_given": 6, "trade_cards_received": 6, "bank_trades": 5, "bank_cards_given": 14, "bank_cards_received": 5, "built": {"settlement": 2, "city": 1, "road": 5, "ship": 0}, "dev_cards_played": {"knight": 1, "victory_point": 0, "monopoly": 0, "road_building": 0, "year_of_plenty": 1}, "longest_road_length": 4, "max_hand": 11, "fog_discovered": 0, "steals_by_victim": {"jd": 1, "ms": 3, "nd": 1}, "trade_partners": {"jd": 2, "ms": 1, "nd": 1}},
+        "jd": {"resources_from_dice": 43, "production": {"wood": 9, "brick": 14, "sheep": 0, "wheat": 14, "ore": 6}, "gold_from_dice": 0, "expected_from_dice": 49.417, "blocked_by_robber": 25, "opening_dots": 19, "rolls": 18, "sevens_rolled": 3, "robber_moves": 4, "steals": 4, "stolen_from": 6, "discards": 0, "cards_discarded": 0, "monopoly_cards": 6, "monopoly_lost": 3, "trades": 5, "trade_cards_given": 6, "trade_cards_received": 6, "bank_trades": 4, "bank_cards_given": 17, "bank_cards_received": 5, "built": {"settlement": 2, "city": 2, "road": 3, "ship": 1}, "dev_cards_played": {"knight": 1, "victory_point": 0, "monopoly": 1, "road_building": 0, "year_of_plenty": 0}, "longest_road_length": 3, "max_hand": 13, "fog_discovered": 0, "steals_by_victim": {"ld": 2, "ms": 1, "nd": 1}, "trade_partners": {"ld": 2, "ms": 1, "nd": 2}},
+        "ms": {"resources_from_dice": 40, "production": {"wood": 5, "brick": 10, "sheep": 6, "wheat": 18, "ore": 1}, "gold_from_dice": 0, "expected_from_dice": 46.194, "blocked_by_robber": 5, "opening_dots": 22, "rolls": 18, "sevens_rolled": 6, "robber_moves": 6, "steals": 6, "stolen_from": 5, "discards": 2, "cards_discarded": 10, "monopoly_cards": 0, "monopoly_lost": 3, "trades": 6, "trade_cards_given": 7, "trade_cards_received": 7, "bank_trades": 3, "bank_cards_given": 12, "bank_cards_received": 3, "built": {"settlement": 2, "city": 0, "road": 1, "ship": 3}, "dev_cards_played": {"knight": 0, "victory_point": 0, "monopoly": 0, "road_building": 0, "year_of_plenty": 0}, "longest_road_length": 5, "max_hand": 10, "fog_discovered": 0, "steals_by_victim": {"jd": 3, "nd": 3}, "trade_partners": {"ld": 1, "jd": 1, "nd": 4}},
+        "nd": {"resources_from_dice": 68, "production": {"wood": 7, "brick": 2, "sheep": 27, "wheat": 13, "ore": 19}, "gold_from_dice": 0, "expected_from_dice": 61.361, "blocked_by_robber": 4, "opening_dots": 21, "rolls": 17, "sevens_rolled": 1, "robber_moves": 3, "steals": 3, "stolen_from": 5, "discards": 1, "cards_discarded": 6, "monopoly_cards": 4, "monopoly_lost": 2, "trades": 7, "trade_cards_given": 8, "trade_cards_received": 8, "bank_trades": 2, "bank_cards_given": 6, "bank_cards_received": 2, "built": {"settlement": 3, "city": 2, "road": 5, "ship": 4}, "dev_cards_played": {"knight": 3, "victory_point": 0, "monopoly": 1, "road_building": 0, "year_of_plenty": 0}, "longest_road_length": 6, "max_hand": 15, "fog_discovered": 0, "steals_by_victim": {"jd": 2, "ms": 1}, "trade_partners": {"ld": 1, "jd": 2, "ms": 4}}
+      },
+      "timeline": {
+        "turn": [0, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 24, 26, 27, 28, 30, 31, 32, 33, 34, 35, 36, 37, 40, 43, 44, 45, 46, 47, 48, 49, 52, 53, 54, 55, 56, 57, 58, 59, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71],
+        "vp": {
+          "ld": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6],
+          "jd": [2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7],
+          "ms": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 6, 6, 6, 6, 6, 6, 6, 6, 6],
+          "nd": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 6, 6, 6, 6, 6, 6, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 12, 12, 12, 14]
+        },
+        "cards_from_dice": {
+          "ld": [0, 0, 1, 1, 2, 3, 5, 5, 5, 6, 7, 7, 9, 10, 11, 11, 11, 12, 13, 13, 13, 14, 14, 15, 15, 16, 17, 17, 18, 19, 21, 22, 23, 23, 25, 26, 27, 27, 28, 29, 31, 32, 33, 33, 36, 36, 37, 40, 40, 40, 40, 40, 41, 42, 45, 45, 45, 45],
+          "jd": [0, 0, 0, 0, 1, 2, 3, 4, 5, 7, 9, 10, 12, 12, 13, 13, 14, 14, 14, 14, 14, 16, 16, 16, 17, 19, 21, 21, 21, 22, 24, 24, 24, 25, 27, 28, 28, 29, 29, 29, 31, 31, 32, 33, 33, 34, 34, 36, 36, 36, 36, 36, 36, 39, 39, 41, 43, 43],
+          "ms": [0, 0, 1, 2, 3, 4, 5, 6, 6, 7, 8, 9, 10, 11, 12, 13, 13, 14, 14, 15, 15, 15, 16, 16, 16, 16, 16, 17, 17, 18, 20, 20, 20, 21, 23, 24, 24, 25, 25, 25, 27, 27, 28, 29, 30, 31, 31, 33, 34, 34, 34, 36, 36, 37, 38, 39, 40, 40],
+          "nd": [0, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 6, 6, 6, 6, 7, 7, 7, 8, 9, 10, 11, 12, 12, 12, 13, 14, 16, 16, 17, 17, 19, 20, 22, 22, 23, 24, 27, 28, 29, 29, 33, 34, 37, 38, 42, 44, 44, 47, 47, 49, 52, 57, 59, 60, 64, 68, 68]
+        }
+      }
     }
   }
 }
