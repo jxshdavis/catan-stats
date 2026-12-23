@@ -79,6 +79,16 @@ class StoryTest(unittest.TestCase):
         # Won 6 to 4: a margin of 2 is more than "close" (1) and under the blowout line (40% of 6 = 2.4).
         self.assertEqual((self.story["tag"], self.story["margin"]), ("solid", 2))
 
+    def test_big_margin_is_a_blowout_only_when_led_early(self):
+        game = {"vp_to_win": 10, "winner": "a", "players": [{"player": "a", "rank": 1, "vp": 10}, {"player": "b", "rank": 2, "vp": 5}]}
+        tag = lambda go: story.label(game, None, go, 50)[0]
+        self.assertEqual(tag({"kind": "led", "roll_index": 20}), "blowout")
+        self.assertEqual(tag({"kind": "led", "roll_index": 39}), "blowout")
+        self.assertEqual(tag({"kind": "led", "roll_index": 40}), "late")
+        self.assertEqual(tag({"kind": "walk_off", "roll_index": 49}), "late")
+        self.assertEqual(tag({"kind": "reveal"}), "late")
+        self.assertEqual(tag(None), "blowout")
+
     def test_bot_is_never_named(self):
         game, ev, stats = synthetic()
         ev["seats"] = ["a", "bot-1", "c"]

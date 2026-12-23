@@ -218,7 +218,7 @@
     html(ctx, g) {
       const tl = (T(ctx).timelines || {})[g.id];
       if (!tl) return null;
-      return `<section class="block">
+      return `<section class="block" data-deep="Each player's chance of winning after every turn, from what the table could see.">
         <h2>Threat through the game ${ctx.info("threat_model", "Threat index")}</h2>
         <p class="note"><b>How to read:</b> after every turn, each player's chance of winning judged only from what the table could see (board VP, income, ports, reach, cards and dev cards in hand, closeness to the titles). Hidden VP cards don't count, which is how a hidden threat sneaks through. The model never saw this game's result. Hover a turn to see why the top threat is on top.</p>
         <div class="panel"><div class="chart" id="th-game"></div></div>

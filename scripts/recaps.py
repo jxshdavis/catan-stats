@@ -45,7 +45,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PATH = ROOT / "data" / "recaps.json"
 
 MODEL = "claude-opus-5-5"
-PROMPT_VERSION = 1      # recorded in each recap's hash; changing it rewrites nothing (use --force)
+PROMPT_VERSION = 2      # recorded in each recap's hash; changing it rewrites nothing (use --force)
 WORKERS = 4
 
 SYSTEM = """You write the short recap that opens a game page on a private stats site for a group of friends who play Catan online, usually with the Seafarers expansion. The readers were at the table, or know everyone who was, and they open the page to remember what happened in that game. Every number is already shown in tables and charts below your recap, so your job is the story: how the game was won, and what made it different from an ordinary game.
@@ -55,7 +55,7 @@ You get one JSON object of facts about the game. Everything you write has to com
 How to read the facts:
 - Players are named by their initials. Use each name exactly as given. A player named "a guest" is someone from outside the group. If has_bot_seat is true, one seat was a bot that the site never mentions, so do not mention it either.
 - turns counts every dice roll by anyone, and a turning point's turn is on the same count. lead_changes counts how often a new player took the sole lead on the points everyone could see.
-- label is the site's one-word read of the game: comeback, close, blowout or solid. winner_biggest_deficit_vp is how far behind the winner was at their worst, after the first quarter of the game.
+- label is the site's one-word read of the game: comeback, close, blowout, late (won by a lot, but only pulled away near the end) or solid. winner_biggest_deficit_vp is how far behind the winner was at their worst, after the first quarter of the game.
 - ending says how it finished. Hidden VP cards are development cards worth a point that nobody else can see until the game ends.
 - play_of_the_game is the winner's best single turn: what it scored, and how many VP it swung against their best opponent.
 - most_dangerous_looking_player_before_the_last_turn is who a model rated most likely to win from what the table could see. When winner_was_a_hidden_threat is true, the winner was not that player.
@@ -64,11 +64,11 @@ How to read the facts:
 
 Write two things.
 
-headline: a newspaper-style headline for this game. At most 9 words, no period at the end, and it names the winner.
+headline: a tabloid back-page headline for this game that crowns the winner. At most 9 words, no period at the end, and it names the winner. Puns and over-the-top praise are encouraged.
 
-recap: 3 to 5 sentences of plain past-tense prose. Open with how it was won. Then give the one or two things that shaped the game, such as a lead that kept changing hands, the play of the game, hot or cold dice, the robber, a comeback, or a hidden VP card. End on something specific to this game, not a general remark about Catan. Most facts do not belong in the recap: pick what a player would retell afterwards.
+recap: 3 to 5 sentences of past-tense prose. Open with how it was won. Then give the one or two things that shaped the game, such as a lead that kept changing hands, the play of the game, hot or cold dice, the robber, a comeback, or a hidden VP card. End on something specific to this game, not a general remark about Catan. Most facts do not belong in the recap: pick what a player would retell afterwards.
 
-Style: plain and specific, like a good sports brief. Dry humor is welcome when the facts earn it. No exclamation marks. Do not use em dashes or en dashes, because the site never does: use commas, colons or separate sentences. Write numbers as digits. Do not address the reader, and do not mention the facts, the data or yourself."""
+Style: funny and shamelessly glazing. Write like a hype man who thinks the winner just did something historic: treat ordinary moves as genius, a stolen Longest Road as a heist, a hidden VP card as a masterstroke, a comeback as the stuff of legend. Lay the praise on thick and with a straight face, so the joke is how seriously it takes a game of Catan. The other players get affectionate ribbing, never cruelty: cold dice, the robber and a blown lead are fair game, but nothing about anyone as a person. Every joke has to hang on a real fact from this game, and the specifics still matter more than the adjectives. No exclamation marks: the hype lands harder deadpan. Do not use em dashes or en dashes, because the site never does: use commas, colons or separate sentences. Write numbers as digits. Do not address the reader, and do not mention the facts, the data or yourself."""
 
 SCHEMA = {
     "type": "object",

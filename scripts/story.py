@@ -20,6 +20,9 @@ KEY = "stories"
 MAX_NOTES = 3
 # Thresholds for the game label, as shares of the VP target so 10 and 14 point games read the same.
 COMEBACK_SHARE, BLOWOUT_SHARE = 0.35, 0.40
+# A blowout-sized win is "late" when the winner only went ahead for good this far into the game.
+LATE_SHARE = 0.80
+
 
 def is_bot(pid):
     return str(pid).startswith("bot-")
@@ -30,11 +33,13 @@ def tok(pid):
     return "the bot" if is_bot(pid) else "{%s}" % pid
 
 
-def label(game, timeline_vp):
-    """comeback / close / blowout / solid, from the final score and the true VP timeline.
+def label(game, timeline_vp, go_ahead=None, turns=0):
+    """comeback / close / late / blowout / solid, from the final score and the true VP timeline.
 
     comeback: the winner trailed the best opponent by at least 35% of the target (3 VP or more) at some
-    point after the first quarter of the game; close: won by 1 VP or less; blowout: won by 40% of the target."""
+    point after the first quarter of the game; close: won by 1 VP or less; blowout: won by 40% of the target;
+    late: a blowout-sized margin, but the winner only went ahead for good in the last fifth of the game (or on
+    the final turn, or by revealing VP cards), so the score hides a contested game."""
     target = game.get("vp_to_win") or 10
     ps = sorted(game["players"], key=lambda r: r["rank"])
     margin = ps[0]["vp"] - ps[1]["vp"]
@@ -49,6 +54,10 @@ def label(game, timeline_vp):
     if margin <= 1:
         return "close", margin, deficit
     if margin >= BLOWOUT_SHARE * target:
+        go = go_ahead or {}
+        if go.get("kind") in ("walk_off", "reveal") or (
+                turns and go.get("roll_index") is not None and go["roll_index"] >= LATE_SHARE * turns):
+            return "late", margin, deficit
         return "blowout", margin, deficit
     return "solid", margin, deficit
 
@@ -197,9 +206,9 @@ def one(game, ev, stats):
     threat = ((stats.get("threat") or {}).get("timelines") or {}).get(gid)
     rows = (stats.get("game_replays") or {}).get(gid) or {}
     tl = ((stats.get("timelines") or {}).get(gid) or {}).get("vp")
-    tag, margin, deficit = label(game, tl)
-    leads, share, last = lead_story(ev, seats)
     go = mom.get("go_ahead")
+    tag, margin, deficit = label(game, tl, go, len(ev.get("roll_log") or []))
+    leads, share, last = lead_story(ev, seats)
     final, reveal = winning_move(ev, seats, win, go)
 
     points = []

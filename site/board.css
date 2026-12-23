@@ -39,3 +39,5 @@
 .bd-key { margin: 10px 0 0; }
 .bd-key + .bd-key { margin-top: 4px; }
 .bd-note { color: var(--muted); }
+/* The tiles already close with a rule, so a fold right under them needs none. */
+#main .tiles + details.tv { border-top: 0; margin-top: 0; }

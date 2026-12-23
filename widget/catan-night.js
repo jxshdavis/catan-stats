@@ -21,7 +21,7 @@ const SCHEMA = 1; // the newest widget.json this script understands (widget.SCHE
 const CACHE_FILE = "catan-night-widget.json";
 const REFRESH_MINUTES = 60;
 
-const TAGS = { comeback: "Comeback", close: "Close game", blowout: "Blowout", solid: "Solid win" };
+const TAGS = { comeback: "Comeback", close: "Close game", blowout: "Blowout", late: "Pulled away late", solid: "Solid win" };
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 // ---- Data ------------------------------------------------------------------------------------------------

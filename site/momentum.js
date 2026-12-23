@@ -102,18 +102,18 @@
         <div class="chart" id="race"></div><div id="race-table"></div></div>
         ${playText(ctx, g, m)}
       </section>
-      <section class="block">
+      <section class="block" data-deep="How many cards a round each player's buildings were set up to produce.">
         <h2>Production engine ${ctx.info("engine", "Production engine")}</h2>
         <p class="note"><b>How to read:</b> how many cards per round each player's settlements and cities would produce with average dice, robber included. A step up is a new settlement or city; a dip is usually the robber moving onto them. Hover for the total without the robber.</p>
         <div class="panel"><div class="chart" id="engine"></div><div id="engine-table"></div></div>
       </section>
-      <section class="block">
+      <section class="block" data-deep="Who the dice ran hot or cold for, roll by roll.">
         <h2>Dice luck through the game ${ctx.info("luck_game", "Cumulative dice luck")}</h2>
         <p class="note"><b>How to read:</b> each line is a running total of cards from dice minus what that player's buildings should have produced. Above 0 the dice were running hot for them, below 0 cold. Pick a player to shade the range fair dice would usually wander; a line leaving its band is unusually lucky or unlucky.</p>
         <div class="chips" id="luck-pick" role="group" aria-label="Show the chance band for">${m.seats.map((pid, i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="false">${ctx.esc(nameOf(ctx, g, pid))}</button>`).join("")}</div>
         <div class="panel" style="margin-top:8px"><div class="chart" id="luckg"></div><div id="luckg-table"></div></div>
       </section>
-      ${m.dev.length ? `<section class="block">
+      ${m.dev.length ? `<section class="block" data-deep="When each dev card was bought and played.">
         <h2>Dev cards ${ctx.info("dev_timeline", "Dev card timeline")}</h2>
         <div class="panel"><div class="chart">${devStrip(ctx, g, m)}</div></div>
       </section>` : ""}`;
@@ -134,7 +134,7 @@
         if (p && p.co_plays) p.co_plays.forEach((c) => markers.push({ x: c.roll_index + 1, seriesId: g.winner, kind: "star", label: "Tied play" }));
         if (m.go_ahead && m.go_ahead.kind === "led") markers.push({ x: m.go_ahead.roll_index + 1, kind: "rule", label: "Went ahead" });
         const cb = ((ctx.ROOT.classes || {}).games || {})[g.id];  // a comeback game: when the winner was furthest back
-        if (cb && cb.t !== undefined && cb.t !== null) markers.push({ x: cb.t + 1, kind: "rule", label: `Comeback start: ${cb.gap} VP behind` });
+        if (cb && cb.t !== undefined && cb.t !== null && cb.gap >= 2) markers.push({ x: cb.t + 1, kind: "rule", label: `Comeback start: ${cb.gap} VP behind` });
         if (series === "board") {
           const last = src[0].length - 1;
           src.forEach((s, i) => { const hidden = m.true_vp[i][last] - s[last]; if (hidden > 0) markers.push({ x: last, seriesId: m.seats[i], kind: "rule", label: `+${hidden} revealed (${names[i]})` }); });

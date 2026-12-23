@@ -1,4 +1,4 @@
-/* The board after setup and at the end of the game, the last section of the game page: hexes by resource with their
+/* The board after setup and at the end of the game, after the race on the game page: hexes by resource with their
    numbers, and every seat's settlements, cities, roads and ships in that game's piece colors.
    Data: data/boards.js (window.CATAN_BOARDS, from data/boards.json), loaded the first time a game page opens.
    Coordinates are the decoder's: hexes [x, y] (cube, z = -x - y), corners [x, y, z] summing to 1 or 2. TwoSheep
@@ -97,7 +97,7 @@
         <li class="bd-note">Small house a settlement, large a city, dashes a ship. The figure is the robber, or on the sea the pirate. Red numbers roll most often.</li></ul>`;
   }
 
-  // Loaded after the other game page modules (index.html), so it comes last on the page. The section is there
+  // It sits after the race on the page, above closeness and the deep stats (gamePage in app.js). The section is there
   // from the start so the page's side menu lists it; it is removed if the game turns out to have no board.
   (window.Hooks.game = window.Hooks.game || []).push({
     html(ctx, g) {

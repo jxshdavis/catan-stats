@@ -889,7 +889,7 @@
     };
     const devTable = hasDev ? `<div class="panel table-wrap" style="margin-top:12px"><table><thead><tr><th>Dev cards bought</th>${cards.map(([, l]) => `<th class="num">${l}</th>`).join("")}</tr></thead>
           <tbody>${g.players.map((r) => `<tr><td>${who(r.player)}</td>${cards.map(([k]) => `<td class="num">${r.dev_cards_bought ? r.dev_cards_bought[k] || "" : ""}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : "";
-    const replayTable = rps.length ? `<section class="block">
+    const replayTable = rps.length ? `<section class="block" data-deep="Cards, robber, trades and building for each player.">
         <h2>Player numbers</h2>
         <p class="note">Expected is what each player's buildings would produce with average dice, robber included. Blocked counts cards the robber kept from them.</p>
         <div class="panel table-wrap"><table>
@@ -932,7 +932,6 @@
         ${g.twosheep_id ? `<p class="note"><a href="https://old.twosheep.io/replay/${encodeURIComponent(g.twosheep_id)}">Watch the replay on TwoSheep.io</a></p>` : ""}
       </section>
 
-      ${closenessTile(g)}
       ${hooksHtml("game-race", g)}
       ${tl && !raceHooked(g) ? `<section class="block">
         <h2>The race</h2>
@@ -941,7 +940,7 @@
         <div class="chart" id="race"></div><div id="race-table"></div></div>
       </section>` : ""}
 
-      ${g.dice ? `<section class="block">
+      ${g.dice ? `<section class="block" data-deep="How often each number came up, against fair dice.">
         <h2>Dice</h2>
         <p class="note">${g.dice.rolls} rolls. ${diceSentence(g.dice)}</p>
         <div class="panel"><div class="chart" style="padding-bottom:0"><ul class="legend"><li><span class="sw box" style="--c:var(--data)"></span>Rolled</li><li><span class="sw tick"></span>Expected with fair dice</li></ul></div>
@@ -963,12 +962,14 @@
         </section>` : ""}
       </div>`}
 
-      ${replayTable}
       ${hooksHtml("game", g)}
+      ${closenessTile(g)}
+      ${replayTable}
       <nav class="day-nav">
         ${prevG ? `<a href="#/game/${encodeURIComponent(prevG.id)}">Previous: game ${prevG.number}, ${fmtDate(prevG.date)}</a>` : "<span></span>"}
         ${nextG ? `<a href="#/game/${encodeURIComponent(nextG.id)}">Next: game ${nextG.number}, ${fmtDate(nextG.date)}</a>` : "<span></span>"}
       </nav>`;
+    foldDeep();
     hooksDraw("game", g);
     hooksDraw("game-race", g);
     drawClosenessHists(g);
@@ -993,11 +994,39 @@
     autoRail(`#/game/${encodeURIComponent(g.id)}`);
   }
 
+  // The game page leads with the story, scores, race, board and closeness. Sections marked data-deep are gathered under
+  // one "Deep stats" heading, each folded to its title and a line on what it shows. Their charts draw when opened.
+  function foldDeep() {
+    const deep = [...main.querySelectorAll("section.block[data-deep]")];
+    if (deep.length < 2) return;
+    const box = document.createElement("section");
+    box.className = "block deep";
+    box.innerHTML = "<h2>Deep stats</h2>";
+    main.querySelector(".day-nav").before(box);
+    for (const s of deep) {
+      const h = s.querySelector(":scope > h2"), title = headText(h), d = document.createElement("details");
+      const infos = [...h.querySelectorAll(":scope > .info")];
+      d.className = "part";
+      d.id = "sec-" + slugOf(title);  // links to a folded section open it (scrollToSec)
+      d.innerHTML = `<summary><span class="part-t">${esc(title)}</span><span class="part-a">${esc(s.dataset.deep)}</span></summary>`;
+      h.remove();
+      if (infos.length) {
+        const about = document.createElement("p");
+        about.className = "part-about";
+        about.append("How it's worked out ", ...infos);
+        d.append(about);
+      }
+      d.append(...s.childNodes);
+      s.remove();
+      box.append(d);
+    }
+  }
+
   // The momentum module draws the board VP race when it has this game; otherwise the true VP timeline is used.
   const raceHooked = (g) => hookList("game-race").length > 0 && !!(((ROOT.momentum || {}).games || {})[g.id]);
 
   // ---- Game summary: label, written recap, a line per player, turning points (scripts/story.py, recaps.py) ----
-  const TAG_LABELS = { comeback: "Comeback", close: "Close game", blowout: "Blowout", solid: "Solid win" };
+  const TAG_LABELS = { comeback: "Comeback", close: "Close game", blowout: "Blowout", late: "Pulled away late", solid: "Solid win" };
   const POINT_LABELS = { lead: "Lead", title: "Title", play: "Play of the game", reach: "In reach", win: "Finish" };
   // Story text names other players as {pid}; swap in their chips.
   const fillTokens = (text) => esc(text).replace(/\{([\w-]+)\}/g, (_, pid) => who(pid));
@@ -1039,11 +1068,12 @@
     if (!r) return "";
     const n = ROOT.closeness.n;
     const head = r.closest_tier ? "In our closest tier" : r.one_sided_tier ? "Among our most one-sided games"
-      : `Closeness rank ${r.rank_min === r.rank_max ? r.rank_min : `${r.rank_min} to ${r.rank_max}`} of ${n}`;
+      : r.rank_max < (n + 1) / 2 ? "Closer than most" : r.rank_min > (n + 1) / 2 ? "More one-sided than most" : "About average for us";
     const parts = closenessParts(r);
     const all = Object.values(ROOT.closeness.games);
     const median = (xs) => { const s = [...xs].sort((a, b) => a - b), k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; };
     const hists = parts.length ? `
+        <details class="tv"><summary>Compare with our other games</summary>
         <div class="cl-hists">${parts.map((p) => `<div class="cl-hist">
           <h3>${p.title}</h3>
           <div class="chart" id="cl-h-${p.key}"></div>
@@ -1052,7 +1082,7 @@
         <p class="note">Each chart counts all ${n} decoded games; the dark bar is this game. Ranks adjust lead changes and the lead for the VP target; the charts show the plain numbers. A tie counts as half closer.</p>
         ${tableView([{ label: "Part" }, { label: "This game", num: true }, { label: "Median game", num: true }, { label: "Closer than", num: true }],
           parts.map((p) => [p.title, p.fmt(p.val(r)), p.fmt(median(all.map(p.val).filter(fin))), fin(r["p" + p.key]) ? `${num(100 * r["p" + p.key], 0)}%` : ""]),
-          "Show as table")}` : "";
+          "Show as table")}</details>` : "";
     const size = r.n_seats < 5 ? `${r.n_seats} player games` : "5 and 6 player games";
     const inClass = r.index_in_class != null ? `. Among ${size}: ${num(r.index_in_class, 0)}` : "";
     return `<section class="block">
@@ -1583,6 +1613,7 @@
   function foldHowTo(root) {
     root.querySelectorAll(".note").forEach((n) => {
       const b = n.firstChild;
+      if (n.closest("details.part")) return;  // already folded away; opening it should show how to read it
       if (!b || b.nodeType !== 1 || b.tagName !== "B" || !/^How to read/.test(b.textContent)) return;
       b.remove();
       const d = document.createElement("details"), body = document.createElement("div");

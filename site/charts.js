@@ -674,7 +674,12 @@
       for (const p of placed) {
         const x0 = X(p.k.x), ly = m.t - 6 - (laneEnds.length - 1 - p.lane) * 15;
         svgEl("line", { x1: x0, x2: x0, y1: ly + 3, y2: m.t + ih, stroke: "var(--muted)", "stroke-width": 1 }, svg);
-        svgEl("text", { x: p.right ? x0 + 4 : x0 - 4, y: ly, "text-anchor": p.right ? "start" : "end" }, svg).textContent = p.k.label || "";
+      }
+      // Labels go on after every rule, with a halo, so a rule from a higher lane never strikes through one.
+      for (const p of placed) {
+        const x0 = X(p.k.x), ly = m.t - 6 - (laneEnds.length - 1 - p.lane) * 15;
+        svgEl("text", { x: p.right ? x0 + 4 : x0 - 4, y: ly, "text-anchor": p.right ? "start" : "end",
+          style: "paint-order:stroke;stroke:var(--page);stroke-width:5px;stroke-linejoin:round" }, svg).textContent = p.k.label || "";
       }
       const ordered = [...series].sort((a, b) => (a.id === opts.highlight) - (b.id === opts.highlight));
       for (const s of ordered) {
