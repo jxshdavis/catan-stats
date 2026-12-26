@@ -109,6 +109,13 @@ class PlayOfTheGameTest(unittest.TestCase):
         rows = [vp_row(10, 1, 3, [4, 2, 2]), vp_row(20, 1, 5, [10, 2, 2])]
         self.assertEqual(momentum.go_ahead(self.ev(rows), 1)["kind"], "led")
 
+    def test_ahead_on_the_last_scoring_turn_but_not_the_final_one_is_led(self):
+        """The winner goes ahead for good, then wins turns later with nothing but VP cards."""
+        rows = [vp_row(10, 2, 3, [2, 4, 2]), vp_row(20, 1, 5, [8, 4, 2], action="city"),
+                {"action_index": 31, "roll_index": 30, "own_turn": 0, "phase": "end", "actor": None, "action": "reveal",
+                 "changes": [], "board_vp": [10, 4, 2]}]
+        self.assertEqual(momentum.go_ahead(self.ev(rows), 1)["kind"], "led")
+
     def test_three_way_tie_is_co_plays(self):
         rows = [vp_row(0, 1, 0, [3, 2, 2], phase="setup"), vp_row(1, 1, 1, [5, 2, 2]), vp_row(2, 2, 1, [5, 3, 2]),
                 vp_row(3, 1, 2, [7, 3, 2]), vp_row(4, 2, 2, [7, 4, 2]), vp_row(5, 1, 3, [9, 4, 2]),

@@ -49,7 +49,8 @@ CROWN_MIN = 10          # games a player needs before they can hold the leaderbo
 # Pacing. Every beat holds for the stage height plus a fade at each end, so the card is fully legible (and its
 # chart fully drawn) for a whole stage height, at least one page step: Space or Page Down can never jump over a
 # beat. The chart draws over draw_px of the hold, finishing as the card's fade-in does. Quiet games and the eases
-# are kept short so the whole track stays under 50 stage heights.
+# are kept short so the whole track stays under MAX_STAGES stage heights.
+MAX_STAGES = 70
 PACE = {"px_game": 36, "px_night": 20, "px_break": "100 + 36 * log2(days / 7)", "ease_px": 80,
         "fade_px": 56, "draw_px": [14, 56], "hold": "stage height + 2 * fade_px", "window_u": 40,
         "cursor_at": 0.64, "outro_vh": 0.3, "merge_u": 2}
@@ -604,6 +605,13 @@ def trade_parts(k):
     return inv, tot, ex
 
 
+def trades_done(k):
+    """Trades completed between two people in game k."""
+    seats = EV[gid_of(k)]["seats"]
+    return sum(1 for e in EV[gid_of(k)]["trade_events"] if e["partner"] is not None
+               and not is_bot(seats[e["seat"] - 1]) and not is_bot(seats[e["partner"] - 1]))
+
+
 def trade_rate(lo, hi):
     inv = tot = 0
     ex = 0.0
@@ -708,6 +716,10 @@ for i, (a, name) in enumerate(starts):
                  "games": b - a + 1, "nights": len({G(k)["date"] for k in range(a, b + 1)}),
                  "days": (day(d1) - day(d0)).days + 1, "u0": round(U[a] - 0.5, 3), "u1": round(U[b] + 0.5, 3),
                  "open": b == N})
+_month = next((m for m in MONTHS if m in eras[-1]["name"]), None)
+if _month and _month != MONTHS[day(G(N)["date"]).month - 1]:
+    warn("eras", f"the last era is still {eras[-1]['name']} though the latest game is in "
+                 f"{MONTHS[day(G(N)['date']).month - 1]}; add an era to data/history_eras.json")
 era_of = {k: i for i, e in enumerate(eras) for k in range(e["from"], e["to"] + 1)}
 
 
@@ -1176,8 +1188,11 @@ def beat_year_one(asof):
     b.need(len(full_) == 1, "exactly one player played every game of the year")
     p = full_[0]
     wc = Counter(W(k) for k in ks if W(k) in registered).most_common()
-    b.need(wc[0][0] == p and wc[0][1] > wc[1][1] and wc[1][1] > wc[2][1] and wc[2][1] > wc[3][1],
-           "the player who never missed won the most, and the next two are clear")
+    b.need(wc[0][0] == p and wc[0][1] > wc[1][1] and wc[1][1] > wc[2][1],
+           "the player who never missed won the most, and one player is second")
+    third = sorted((q for q, v in wc if v == wc[2][1]), key=lambda q: registered[q]["initials"])
+    thirds = (f"{T(third[0])} with {b.i(wc[2][1], 'wins')}" if len(third) == 1 else
+              f"{and_list([T(q) for q in third])} with {b.i(wc[2][1], 'wins')} each")
     runs = {q: max((r for r in attendance_runs(q, asof)), key=lambda r: r[0]) for q in registered if own(q, 1, asof)}
     mine = runs[p]
     nxt = max(v[0] for q, v in runs.items() if q != p)
@@ -1197,8 +1212,7 @@ def beat_year_one(asof):
               f"{b.i(len(ks), 'games in the year')} games over "
               f"{b.i(len({G(k)['date'] for k in ks}), 'distinct dates')} nights. {T(p)} played all "
               f"{b.i(len(ks), 'games in the year')}, the only player to, and won the most, {b.i(wc[0][1], 'wins')}, "
-              f"ahead of {T(wc[1][0])} with {b.i(wc[1][1], 'wins')} and {T(wc[2][0])} with "
-              f"{b.i(wc[2][1], 'wins')}." + tail)
+              f"ahead of {T(wc[1][0])} with {b.i(wc[1][1], 'wins')}{', then ' if len(third) > 1 else ' and '}{thirds}." + tail)
     order = sorted(reg, key=lambda q: (-len(own(q, ks[0], n)), registered[q]["initials"]))
     rows = [{"pid": q, "cells": [(2 if W(k) == q else 1) if q in ppl(k) else 0 for k in ks]} for q in order]
     b.set_chart("attendance", 282, 46, {"cols": ks, "rows": rows}, n)
@@ -1272,13 +1286,14 @@ def beat_dh_straight_to_number_one(asof):
     need(len(mine) >= CROWN_MIN, "beat dh-straight-to-number-one", "DH has 10 games")
     n = mine[CROWN_MIN - 1]
     b = Beat("dh-straight-to-number-one", n, "standings", "full")
-    b.need(lb[n][0] == p and lb[n - 1][0] == "ld", "DH takes #1 from LD in DH's 10th game")
+    old = lb[n - 1][0]
+    b.need(lb[n][0] == p and old in registered and old != p, "DH takes #1 from another player in DH's 10th game")
     b.need(W(n) == p, "DH wins the game")
-    sp = [s for s in lb_spells() if s[2] == n - 1 and s[0] == "ld"]
-    b.need(sp, "LD's spell ends at the game before")
-    _, s0, s1 = sp[0]
-    b.need(all(t[2] - t[1] < s1 - s0 + 1 for t in lb_spells() if t[2] < s0), "LD's reign is the longest yet")
-    b.focus = [p, "ld"]
+    spells = [s for s in lb_spells() if s[0]]
+    k = next(i for i, s in enumerate(spells) if s[1] == n)
+    size = [s[2] - s[1] + 1 for s in spells]
+    b.need(k > 0 and size[k] >= 10, "DH holds #1 for a while")
+    b.focus = [p, old]
     b.emphasis = "lb"
     b.headline = f"{T(p)} goes straight to #{b.i(1, 'leaderboard rank')}"
     ranks = [[e[0] for e in elig_at[k]].index(p) + 1 for k in range(n, asof + 1)]
@@ -1291,9 +1306,10 @@ def beat_dh_straight_to_number_one(asof):
     b.body = (f"Game {b.i(n, 'DH 10th game')} is {Ts(p)} {b.o(CROWN_MIN, 'games played')}, the first in which {T(p)} "
               f"counts for the leaderboard's {b.i(CROWN_MIN, 'crown minimum')}-game minimum, and with {a_n(wa(n, p))} "
               f"{b.o(wa(n, p), 'DH wins')} win {T(p)} is #{b.i(1, 'rank')} at once, at "
-              f"{b.sg(sh(p, n)[0], 'standing_history WAE')} wins above expected. It ends {Ts('ld')} "
-              f"{b.i(s1 - s0 + 1, 'length of the spell at #1')} straight games at #{b.i(1, 'rank')} (games "
-              f"{b.i(s0, 'spell start')} to {b.i(s1, 'spell end')}), the longest reign yet." + tail)
+              f"{b.sg(sh(p, n)[0], 'standing_history WAE')} wins above expected, taking it from "
+              f"{T(old)}. {asof_lead(b, asof, look=True)}, {T(p)} went on to hold "
+              f"#{b.i(1, 'rank')} for {b.i(size[k], 'length of the spell at #1')} straight games, to game "
+              f"{b.i(spells[k][2], 'end of the spell')}." + tail)
     return b
 
 
@@ -1992,6 +2008,464 @@ def beat_dh_retakes_the_top(asof):
     return b
 
 
+# --- 33: the group's first table, back after a long gap ------------------------------------------------------
+def beat_the_first_table_returns(asof):
+    n = anchor("2026-11-24-b", "beat the-first-table-returns")
+    b = Beat("the-first-table-returns", n, "analysis", "full")
+    table = set(ppl(1))
+    b.need(len(table) == 3 and set(ppl(n)) == table, "the three people of game 1")
+    same = [k for k in range(1, asof + 1) if set(ppl(k)) == table and seats_n(k) == 3]
+    before, after = [k for k in same if k < n], [k for k in same if k >= n]
+    b.need(before and after[0] == n and len(after) >= 10, "the table goes away and comes back for many games")
+    prev = max(k for k in range(1, n) if set(ppl(k)) == table)
+    b.need(prev == before[-1], "the last game before the gap had no computer seat")
+    days = (day(G(n)["date"]) - day(G(prev)["date"])).days
+    tables = Counter(frozenset(ppl(k)) for k in range(1, asof + 1) if len(ppl(k)) == seats_n(k))
+    top = tables.most_common(2)
+    b.need(top[0][0] == frozenset(table) and top[0][1] > top[1][1], "the most common table of all")
+
+    def per(ks):
+        return (mean(G(k)["duration_seconds"] / 60 for k in ks), mean(trades_done(k) for k in ks),
+                mean(G(k)["turns"] for k in ks))
+    m1, t1, r1 = per(before)
+    m2, t2, r2 = per(after)
+    b.need(m2 < 0.75 * m1 and t2 < 0.6 * t1, "quicker, with far fewer trades")
+    who = and_list([T(q) for q in sorted(table, key=lambda q: registered[q]["initials"])])
+    b.focus = [q for q in ppl(n)]
+    b.headline = "The first table sits down again"
+    b.body = (f"{who} played the group's first game, but it is {b.i(days, 'days since that table')} days and "
+              f"{b.i(n - prev, 'games since that table')} games since the three of them last had a table to themselves. "
+              f"{asof_lead(b, asof, look=True)}, it is now the most common table of all, and it does not play the way "
+              f"it used to. The first {b.i(len(before), 'games before the gap')} games with nobody else in a seat "
+              f"averaged {b.f(m1, 0, 'mean minutes, before')} minutes and {b.f(t1, 1, 'mean player trades, before')} "
+              f"trades between players. The {b.i(len(after), 'games since the return')} played since, this one included, "
+              f"average {b.f(m2, 0, 'mean minutes, after')} minutes and {b.f(t2, 1, 'mean player trades, after')} trades, "
+              f"in about as many turns.")
+    b.need(abs(r1 - r2) <= 0.15 * r1, "about as many turns")
+
+    def panel(label, x, y, d, moving):
+        return {"label": label, "a": round(x, 1), "b": round(y, 1), "a_text": fmt_dec(x, d), "b_text": fmt_dec(y, d),
+                "domain": [0, round(1.3 * max(x, y), 1)], "moving": moving}
+    b.set_chart("slope_multiples", 320, 120, {
+        "from": "then", "to": "now",
+        "panels": [panel("Minutes a game", m1, m2, 0, True), panel("Player trades", t1, t2, 1, True),
+                   panel("Turns a game", r1, r2, 0, False)]}, asof,
+        f"Averages for this table: its {len(before)} games before the gap, and the {len(after)} from game {n} "
+        f"to game {asof}. Games with a computer seat are left out.")
+    return b
+
+
+# --- 34 ----------------------------------------------------------------------------------------------------
+def beat_three_on_thanksgiving(asof):
+    n = anchor("2026-11-26-c", "beat three-on-thanksgiving")
+    nt = nights[night_of[gid_of(n)]]
+    ks = list(range(nt["g0"], nt["g0"] + nt["k"]))
+    b = Beat("three-on-thanksgiving", n, "special", "short", span=[ks[0], n])
+    b.need(ks[-1] == n and len(ks) == 3, "the last of three games that night")
+    d = day(G(n)["date"])
+    b.need(d.month == 11 and d.weekday() == 3 and 22 <= d.day <= 28, "the night is Thanksgiving")
+    b.need(len({frozenset(ppl(k)) for k in ks}) == 1 and len(ppl(n)) == 5, "the same five people in all three")
+    p, s = W(n), story(n)
+    other = next(W(k) for k in ks if W(k) != p)
+    b.need(W(ks[0]) == p and W(ks[1]) == other, "the winner takes the first and the last")
+    b.need(all(s_ in ("walk_off", "reveal") for s_ in map(ending, ks)), "all three decided on the final turn")
+    mins = [sum(G(k)["duration_seconds"] for k in range(x["g0"], x["g0"] + x["k"])) / 60
+            for x in nights[:night_of[gid_of(n)] + 1]]
+    b.need(mins[-1] == max(mins), "the longest night of play so far")
+    lead_by = max((q for q in s["lead"]["share"] if q != p), key=lambda q: s["lead"]["share"][q])
+    b.focus = [p, other]
+    b.headline = "Three games on Thanksgiving"
+    b.body = (f"The same {b.i(5, 'people at each game')} people play {b.i(3, 'games in the night')} games in "
+              f"{b.i(round(mins[-1]), 'minutes of play that night')} minutes, the longest night of play so far, and all "
+              f"{b.i(3, 'games decided on the final turn')} are decided on the final turn. {T(p)} wins the first "
+              f"{b.score(ks[0])}, {T(other)} the second {b.score(ks[1])}, and {T(p)} the last {b.score(n)}, from "
+              f"{b.i(s['deficit'], 'stories.deficit')} down, after {T(lead_by)} had led alone for "
+              f"{b.p100(s['lead']['share'][lead_by], 'stories.lead.share', 0)} of it.")
+    b.set_chart("chips", 320, 28, {"items": [{"pid": W(k), "n": k} for k in ks]}, n)
+    return b
+
+
+# --- 35 ----------------------------------------------------------------------------------------------------
+def standing_extreme(sign, hi):
+    """The most extreme standing anyone has had through game hi: (value, player, first game). sign 1: highest."""
+    v, k, p = max((sign * v[0], -k, q) for q in band for k, v in band[q].items() if k <= hi)
+    return sign * v, p, -k
+
+
+def beat_highest_and_lowest(asof):
+    n = anchor("2026-12-06-b", "beat highest-and-lowest")
+    p, q = "dh", "ld"
+    b = Beat("highest-and-lowest", n, "standings", "full")
+    b.need(W(n) == p and q in ppl(n), "DH wins with LD at the table")
+    hi, lo = standing_extreme(1, n), standing_extreme(-1, n)
+    b.need(hi[1:] == (p, n) and lo[1:] == (q, n), "one game sets both the highest and the lowest standing")
+    old_hi = standing_extreme(1, n - 1)
+    b.need(old_hi[1] == p, "the old high was DH's own")
+    top = [x for x in range(1, n + 1) if band[p].get(x) and band[p][x][0] == old_hi[0]][0]
+    was = band[p][top]
+    now = band[p][n]
+    b.need(was[0] > was[1][1] and now[0] < now[1][1], "outside the band then, inside it now")
+    dq = drought_at(n, q)
+    b.focus = [p, q]
+    b.headline = "The highest standing yet, and the lowest"
+    b.body = (f"In a {b.i(len(ppl(n)), 'people at the table')}-player game, {T(p)} beats the table {b.score(n)} from "
+              f"{b.i(story(n)['deficit'], 'stories.deficit')} down and reaches {b.sg(hi[0], 'standing_history WAE')} wins "
+              f"above expected, higher than anyone has stood. At the same table {T(q)}, now "
+              f"{b.i(dq, 'LD games without a win')} games without a win, drops to {b.sg(lo[0], 'standing_history WAE')}, "
+              f"lower than anyone has stood. The old high was {Ts(p)} own {b.sg(old_hi[0], 'standing_history WAE')} "
+              f"after game {b.i(top, 'game of the old high')}. That was {b.i(played_after[top][p], 'DH games then')} games "
+              f"in, and outside the luck band. This is {b.i(played_after[n][p], 'DH games now')} games in, and well "
+              f"inside it: the more games, the further luck alone can carry a line.")
+    m = math.ceil(max(abs(hi[0]), abs(lo[0])))
+    x0 = 57
+    b.set_chart("wae_lines", 320, 130, {
+        "pids": [q, p], "x": [x0, n], "drawn_to": n, "y": [-m, m],
+        "series": {r: wae_series(r, x0, n) for r in (q, p)},
+        "marks": [{"pid": r, "n": n, "v": round(sh(r, n)[0], 3), "text": f"{T(r)} {chart_signed(sh(r, n)[0])}"}
+                  for r in (p, q)], "cross": None}, n)
+    return b
+
+
+# --- 36 ----------------------------------------------------------------------------------------------------
+def beat_jd_drought_ends(asof):
+    n = anchor("2026-12-17-a", "beat jd-drought-ends")
+    p = "jd"
+    b = Beat("jd-drought-ends", n, "player", "full")
+    b.need(W(n) == p, "JD wins")
+    dr = own(p, 1, n - 1)
+    last_win = max(k for k in dr if W(k) == p)
+    ks = [k for k in dr if k > last_win]
+    b.span = [ks[0], n]
+    L = len(ks)
+    b.need(len(ks) == n - 1 - last_win, "JD played every game of the run")
+    longest = {q: longest_drought(q, n) for q in registered if own(q, 1, n)}
+    above = [q for q, v in longest.items() if v >= L and q != p]
+    b.need(longest[p] == L and len(above) == 1, "the second longest drought anyone has had")
+    lk = sum(luck(k, p) for k in ks)
+    b.need(abs(lk) / L < 1, "the dice were about average")
+    seconds = sum(1 for k in ks if rank_of(k, p) == 2)
+    s, ru = story(n), runner_up(n)
+    b.need(s["ending"] in ("walk_off", "reveal") and len(ru) == 1, "won on the final turn over one runner-up")
+    order = sorted(wins_after[n], key=lambda q: -wa(n, q))
+    b.need(order[1] == p and wa(n, order[1]) > wa(n, order[2]), "JD is alone in second for wins")
+    el = elig_at[n]
+    b.need(el[-1][0] == p, "JD is last of the ranked players")
+    b.focus = [p]
+    b.headline = "Second in wins, last on the leaderboard"
+    b.body = (f"{T(p)} beats {T(ru[0])} {b.score(n)} on the final turn to end a run of {b.i(L, 'JD games without a win')} "
+              f"games without a win, the longest drought anyone has had except {Ts(above[0])} "
+              f"{b.i(longest[above[0]], 'the longest drought')}. The dice were about average, {b.f(lk, 1, 'dice luck, sum')} "
+              f"cards over expectation in all, and {T(p)} came second {b.i(seconds, 'second places in the run')} times. The "
+              f"win puts {T(p)} alone in second for wins, with {b.i(wa(n, p), 'JD wins')} to {Ts(order[0])} "
+              f"{b.i(wa(n, order[0]), 'most wins')}. But those took {b.i(played_after[n][p], 'JD games')} games, and on "
+              f"wins above expected {T(p)} is last of the {b.i(len(el), 'players with 10 or more games')} ranked players, "
+              f"at {b.sg(sh(p, n)[0], 'standing_history WAE')}.")
+    b.set_chart("drought_bars", 320, 100, {
+        "pid": p, "cols": [{"n": k, "v": round(luck(k, p), 1), "place": rank_of(k, p)} for k in ks], "folds": [],
+        "note": "bars: dice luck in cards; digits: finishing place"}, n)
+    return b
+
+
+# --- 37 ----------------------------------------------------------------------------------------------------
+def beat_dh_first_there_and_beaten(asof):
+    n = anchor("2026-12-17-b", "beat dh-first-there-and-beaten")
+    p = "dh"
+    b = Beat("dh-first-there-and-beaten", n, "special", "short")
+    f0, w0 = first_to_75(1, n - 1, p)
+    f1, w1 = first_to_75(1, n, p)
+    b.need(f0 == w0 and f0 == round(f0) and f0 >= 10, "DH had won every game in which DH was first to three quarters")
+    b.need(f1 == f0 + 1 and w1 == w0, "DH is first there again, and loses")
+    w, s = W(n), story(n)
+    target = (G(n).get("settings") or {}).get("vp_to_win")
+    line = 2 + 0.75 * (target - 2)
+    b.need(line == round(line), "a whole number of VP")
+    gid = gid_of(n)
+    seats = EV[gid]["seats"]
+    road = [v for v in EV[gid]["vp_events"] for c in v["changes"] if c["type"] == "longest_road_taken"
+            and c.get("from") is not None and seats[c["seat"] - 1] == w and seats[c["from"] - 1] == p]
+    b.need(road and road[-1]["roll_index"] + 1 == G(n)["turns"], "the winner takes the road from DH on the final turn")
+    k = EV[gid]["vp_events"].index(road[-1])
+    bv = EV[gid]["vp_events"][k - 1]["board_vp"]
+    a, z = bv[seats.index(w)], bv[seats.index(p)]
+    b.need(z == a + 1, "the winner was one behind before the final turn")
+    b.focus = [p, w]
+    b.headline = f"{T(p)} gets there first, and loses"
+    b.body = (f"Until now {T(p)} had won all {b.i(round(f0), 'games DH was first to three quarters, before')} games in which "
+              f"{T(p)} was first on the board to three quarters of the way. Here {T(p)} is first to "
+              f"{b.i(round(line), 'three quarters of the way, in VP')} and leads {T(w)} {b.i(z, 'DH board VP')} to "
+              f"{b.i(a, 'winner board VP')} with one turn to go. Then {T(w)} takes Longest Road from {T(p)} and shows "
+              f"{b.i(s['revealed'], 'stories.revealed')} VP cards to win {b.score(n)}.")
+    return b
+
+
+# --- 38 ----------------------------------------------------------------------------------------------------
+def beat_all_within_a_point(asof):
+    n = anchor("2026-12-18-a", "beat all-within-a-point")
+    b = Beat("all-within-a-point", n, "special", "short")
+
+    def spread(k):
+        v = [r["vp"] for r in G(k)["players"]]
+        return max(v) - min(v)
+    least = min(spread(k) for k in range(1, n))
+    b.need(spread(n) == 1 and least > 1, "the first game with everyone within one point")
+    w = W(n)
+    others = [q for q in ppl(n) if q != w]
+    rows = {r["player"]: r for r in G(n)["players"]}
+    hid = {q: rows[q]["vp_breakdown"].get("vp_cards", 0) for q in others}
+    secret = max(others, key=lambda q: hid[q])
+    plain = next(q for q in others if q != secret)
+    b.need(len(others) == 2 and hid[secret] >= 2 and hid[plain] == 0, "one loser hid the points, one showed them")
+    b.need(ending(n) == "walk_off" and G(n)["turns"] == 100, "won on the board on turn 100")
+    vp = vp_of(n, plain)
+    b.focus = [w, *others]
+    b.headline = "A hundred turns, and one point in it"
+    b.body = (f"The game goes to turn {b.i(G(n)['turns'], 'turns')} and ends {b.i(vp_of(n, w), 'winner VP')}, "
+              f"{b.i(vp, 'VP of the second')}, {b.i(vp_of(n, secret), 'VP of the third')}, the first time a whole table has "
+              f"finished within a point of the winner. {T(w)} and {T(plain)} are level at {b.i(vp, 'board VP')} on the "
+              f"board when {T(w)} builds the city that wins it. {T(secret)} looks well back, on "
+              f"{b.i(vp_of(n, secret) - hid[secret], 'board VP of the third')}, but was hiding "
+              f"{b.i(hid[secret], 'VP cards of the third')} VP cards.")
+    return b
+
+
+# --- 39 ----------------------------------------------------------------------------------------------------
+def beat_nd_both_crowns(asof):
+    n = anchor("2026-12-18-b", "beat nd-both-crowns")
+    p, q, r = "nd", "dh", "ms"
+    b = Beat("nd-both-crowns", n, "standings", "full")
+    s = story(n)
+    b.need(W(n) == p and lb[n][0] == p and lb[n - 1][0] == q and mw[n] == [p], "ND takes #1 from DH, with the most wins")
+    b.need(q not in ppl(n), "DH is not at the table")
+    sp = next(t for t in lb_spells() if t[0] == q and t[2] == n - 1)
+    both = [k for k in range(1, n) if len(mw[k]) == 1 and mw[k][0] == lb[k][0]]
+    n0 = both[-1]
+    b.need(mw[n0] == [r], "MS held both crowns last")
+    place = [e[0] for e in elig_at[n0]].index(p) + 1
+    b.need(place in ORD_WORDS and s["deficit"] > 0, "ND comes from behind")
+    second = max(wa(n, x) for x in registered if x != p)
+    b.focus = [p, q]
+    b.emphasis = "lb"
+    b.headline = f"{T(p)} takes both crowns"
+    b.body = (f"{T(p)} comes back from {b.i(s['deficit'], 'stories.deficit')} down to win {b.score(n)} and passes {T(q)}, "
+              f"who is not at the table, for leaderboard #{b.i(1, 'rank')}, {b.sg(sh(p, n)[0], 'standing_history WAE')} to "
+              f"{b.sg(sh(q, n)[0], 'standing_history WAE')}. That ends {Ts(q)} {b.i(sp[2] - sp[1] + 1, 'length of the spell')} "
+              f"straight games there. {T(p)} has the most wins too, {b.i(wa(n, p), 'ND wins')} to the next best "
+              f"{b.i(second, 'second most wins')}, so one player holds both crowns for the first time since {T(r)} in game "
+              f"{b.i(n0, 'last game with both crowns on one player')}. After that game {T(p)} was {ORD_WORDS[place]} of the "
+              f"{b.i(len(elig_at[n0]), 'ranked players then')} ranked players, at {b.sg(sh(p, n0)[0], 'standing_history WAE')}. "
+              f"In the {b.i(n - n0, 'games since')} games since, {T(p)} has won {b.i(wins_in(p, n0 + 1, n), 'ND wins since')} "
+              f"of {b.i(len(own(p, n0 + 1, n)), 'ND games since')}, and {T(r)} {b.i(wins_in(r, n0 + 1, n), 'MS wins since')} of "
+              f"{b.i(len(own(r, n0 + 1, n)), 'MS games since')}.")
+    ps = (r, q, p)
+    m = math.ceil(max(abs(v) for x in ps for _, v in wae_series(x, n0, n)))
+    b.set_chart("wae_lines", 320, 130, {
+        "pids": list(ps), "x": [n0, n], "drawn_to": n, "y": [-m, m],
+        "series": {x: wae_series(x, n0, n) for x in ps},
+        "marks": [{"pid": x, "n": n, "v": round(sh(x, n)[0], 3), "text": f"{T(x)} {chart_signed(sh(x, n)[0])}"}
+                  for x in sorted(ps, key=lambda x: -sh(x, n)[0])], "cross": None}, n)
+    return b
+
+
+# --- 40 ----------------------------------------------------------------------------------------------------
+def last_turn_chance(k):
+    """The model's win chance for the winner of game k as the final turn began (the last point before it)."""
+    t = TH.get(gid_of(k))
+    if not t or W(k) not in t["seats"]:
+        return None
+    p = t["p"][t["seats"].index(W(k))]
+    at = [i for i, tt in enumerate(t["turn"]) if tt <= G(k)["turns"] - 1]
+    return p[at[-1]] if at else None
+
+
+def beat_three_by_a_point(asof):
+    n = anchor("2026-12-20-c", "beat three-by-a-point")
+    p, q = "jd", "nd"
+    b = Beat("three-by-a-point", n, "special", "full")
+
+    def one(k):
+        return W(k) == p and runner_up(k) == [q] and score_of(k)[0] - score_of(k)[1] == 1
+    b.need(one(n), "JD beats ND by one")
+    ks = [k for k in own(p, 1, n) if W(k) == p][-3:]
+    b.need(all(one(k) for k in ks) and len({score_of(k) for k in ks}) == 1, "JD's last three wins, all by one over ND")
+    b.span = [ks[0], n]
+    days = (day(G(n)["date"]) - day(G(ks[0])["date"])).days + 1
+    downs = [story(k)["deficit"] for k in ks]
+    b.need(days in WORDS and min(downs) >= 3, "from well behind each time")
+    hurt = [k for k in own(q, ks[0], n) if W(k) != q and vp_of(k, q) == score_of(k)[0] - 1]
+    b.need(len(hurt) == 4, "ND loses four by a point")
+    extra = next(k for k in hurt if k not in ks)
+    s = story(n)
+    b.need(s["ending"] == "reveal" and s["revealed"] == 1, "won by revealing one card")
+    first_rev = sum(1 for k in range(1, n + 1) if ending(k) == "reveal" and W(k) == p)
+    b.need(first_rev == 1, "JD's first win by reveal")
+    gone = EV[gid_of(n)]["vp_events"]
+    level = next(v["board_vp"] for v in reversed(gone) if v.get("action") != "reveal")
+    b.need(max(level) == level[EV[gid_of(n)]["seats"].index(p)] == score_of(n)[1], "level on the board before the reveal")
+    ch = {k: last_turn_chance(k) for k in range(1, asof + 1)}
+    low = min((v, k) for k, v in ch.items() if v is not None)
+    mid = ks[1]
+    st = {(k, x): RP[gid_of(k)]["players"][x].get("steals", 0) for k in range(1, n + 1) for x in ppl(k)}
+    steals = st[(mid, p)]
+    b.need(steals == max(st.values()) and sum(v == steals for v in st.values()) == 1, "the most cards anyone has stolen")
+    b.focus = [p, q]
+    b.headline = f"{T(p)} beats {T(q)} by a point, three times in {WORDS[days]} days"
+    tail = ""
+    if low[1] == n:
+        tail = (f" {asof_lead(b, asof, look=True)}, the site's model gives {T(p)} "
+                f"{b.pc(100 * ch[n], 'win chance going into the final turn')} going into that turn, the lowest for any winner "
+                f"with one turn left.")
+    else:
+        warn(b.id, "another winner had a lower chance going into the final turn; sentence dropped")
+    b.body = (f"{T(p)} beats {T(q)} {b.score(n)} in games {and_list([b.i(k, 'game') for k in ks])}, each "
+              f"time from at least {b.i(min(downs), 'the smallest stories.deficit of the three')} down. In the second {T(p)} steals "
+              f"{b.i(steals, 'cards stolen, game ' + str(mid))} cards, the most anyone has in a game. In the third {T(p)} "
+              f"builds on a new island on the last turn to draw level at {b.i(score_of(n)[1], 'board VP')}, then turns over "
+              f"a single VP card, {Ts(p)} first win decided by hidden cards. "
+              f"{T(q)} was also a point short when {T(W(extra))} won game {b.i(extra, 'game')}: "
+              f"{b.i(len(hurt), 'one-point losses')} losses by one point in {b.i(len(own(q, ks[0], n)), 'ND games')} games."
+              + tail)
+    t = TH[gid_of(n)]
+    pw = t["p"][t["seats"].index(p)]
+    last = [i for i, tt in enumerate(t["turn"]) if tt <= G(n)["turns"] - 1]
+    pts = [[t["turn"][i], round(100 * pw[i], 1)] for i in last]
+    b.set_chart("chance_line", 320, 110, {
+        "pid": p, "points": pts, "x": [1, G(n)["turns"]], "y": [0, 100], "grid": [50],
+        "min": {"turn": pts[-1][0], "v": pts[-1][1], "text": f"{fmt_dec(100 * ch[n], 1)}% before the last turn"},
+        "end": None}, asof, f"Game {n}. {LABEL_MODEL}")
+    return b
+
+
+# --- 41 ----------------------------------------------------------------------------------------------------
+def beat_five_in_a_night(asof):
+    n = anchor("2026-12-20-e", "beat five-in-a-night")
+    nt = nights[night_of[gid_of(n)]]
+    ks = list(range(nt["g0"], nt["g0"] + nt["k"]))
+    b = Beat("five-in-a-night", n, "standings", "full", span=[ks[0], n])
+    b.need(ks[-1] == n and nt["k"] > max(x["k"] for x in nights[:night_of[gid_of(n)]]), "the most games in a night")
+    b.need(len({frozenset(ppl(k)) for k in ks}) == 1, "the same people throughout")
+    p, q, away = "ld", "nd", "dh"
+    c = Counter(W(k) for k in ks)
+    b.need(c[p] == 3 and W(n) == p and story(n)["deficit"] == 0, "LD wins three, and leads the last throughout")
+    w, o = score_of(n)
+    b.need(w - o == max(score_of(k)[0] - score_of(k)[1] for k in range(1, n + 1)), "ties the biggest margin")
+    b.need(close_on(n)[-1][1] == n, "the least close game yet, recomputed over the games so far")
+    b.need(lb[n][0] == away and lb[n - 1][0] == q and away not in ppl(n), "DH takes #1 back from away")
+    lost = drought_at(n, q)
+    dates = own(away, 1, n)[-1]
+    low = min((v[0], k) for k, v in band[p].items() if k <= n)
+    run = own(p, low[1] + 1, n)
+    rest = [T(x) for x in ppl(n) if x not in (p, q)]
+    b.focus = [p, away, q]
+    b.emphasis = "lb"
+    b.headline = f"{cap(WORDS[nt['k']])} games in a night, and {T(away)} is #{b.i(1, 'rank')} from home"
+    b.body = (f"{T(p)}, {T(q)} and {rest[0]} play {b.i(nt['k'], 'games in the night')} games, the most in a night. {T(p)} "
+              f"wins {b.i(c[p], 'LD wins on the night')}, and ends it {b.score(n)} without ever trailing: level with the "
+              f"biggest winning margin, and the least close game yet on the site's closeness index. {T(p)} has now won "
+              f"{b.i(wins_in(p, run[0], n), 'LD wins since the low')} of {b.i(len(run), 'LD games since the low')} since "
+              f"standing at {b.sg(low[0], 'standing_history WAE, the low')} after game {b.i(low[1], 'game of the low')}. "
+              f"{T(q)} has lost {b.i(lost, 'ND losses in a row')} in a row, which gives leaderboard #{b.i(1, 'rank')} back to "
+              f"{T(away)}, whose last game was on {b.date(G(dates)['date'])}.")
+    b.set_chart("chips", 320, 28, {"items": [{"pid": W(k), "n": k} for k in ks]}, n)
+    return b
+
+
+# --- 42 ----------------------------------------------------------------------------------------------------
+def beat_nd_four_straight(asof):
+    n = anchor("2026-12-24-a", "beat nd-four-straight")
+    p = "nd"
+    b = Beat("nd-four-straight", n, "streak", "full")
+    L = streak_at(n, p)
+    ks = own(p, 1, n)[-L:]
+    b.span = [ks[0], n]
+    b.need(L == 4 and all(W(k) == p for k in ks) and ks[-1] - ks[0] == 3, "four straight group games")
+    b.need(len({G(k)["date"] for k in ks}) == 4, "on four different nights")
+    rec = {q: longest_streak(q, n) for q in registered if q != p and own(q, 1, n)}
+    tied = [q for q, v in rec.items() if v == L]
+    b.need(max(rec.values()) == L and len(tied) == 1, "ties one player's record")
+    prev = longest_streak(p, ks[0] - 1)
+    b.need(prev == 2, "ND had never won more than two in a row")
+    b.need(wa(n, p) == 40 and max(wa(n, q) for q in rec) < 40, "the first to 40 wins")
+    hi = standing_extreme(1, n)
+    b.need(hi[1:] == (p, n), "the highest anyone has stood")
+    r, lo_n, hi_n = rise_through(p, n)
+    others = sorted(((rise_through(q, n)[0], q) for q in rec), reverse=True)
+    b.need(hi_n == n and r > others[0][0], "the biggest rise anyone has made")
+    lo = standing_extreme(-1, n)
+    b.need(lo[2] == n and lo[1] in ppl(n), "the lowest standing yet comes in the same game")
+    ae, _, top = sh(p, n)
+    b.need(ae < top, "ND is inside the luck band")
+    b.focus = [p]
+    b.headline = f"Four nights, four wins, and {b.i(40, 'ND wins')} in all"
+    b.body = (f"On Christmas Eve {T(p)} beats the table {b.score(n)} for a {b.o(L, 'ND wins in a row')} win in a row, one on "
+              f"each of {b.i(4, 'nights')} nights, level with {Ts(tied[0])} record. {T(p)} had not won more than "
+              f"{b.i(prev, 'ND longest streak before')} in a row before. It makes {T(p)} the first to {b.i(40, 'ND wins')} wins "
+              f"and, at {b.sg(ae, 'standing_history WAE')} wins above expected, the highest anyone has stood. After game "
+              f"{b.i(lo_n, 'game of the low')} {T(p)} was at {b.sg(band[p][lo_n][0], 'standing_history WAE at the low')}, and "
+              f"the climb of {b.f(r, 2, 'rise')} from there just passes {Ts(others[0][1])} {b.f(others[0][0], 2, 'next rise')} "
+              f"as the biggest anyone has made. It is still inside the luck band. Across the table, {T(lo[1])} drops to "
+              f"{b.sg(lo[0], 'standing_history WAE')}, the lowest anyone has stood.")
+    b.asof_ok("still inside the luck band", "the standing and its band are both as of this game")
+    pts = [{"n": k, "v": round(band[p][k][0], 3), "lo": round(band[p][k][1][0], 3), "hi": round(band[p][k][1][1], 3)}
+           for k in own(p, lo_n, n) if k in band[p]]
+    b.set_chart("band_line", 320, 130, {
+        "pid": p, "points": pts, "domain": [math.floor(min(x["lo"] for x in pts)), math.ceil(max(x["hi"] for x in pts))],
+        "mark": {"n": n, "v": round(ae, 3), "text": f"{chart_signed(ae)}, inside the band"}}, n)
+    return b
+
+
+# --- 43 ----------------------------------------------------------------------------------------------------
+def daily_run(i):
+    """Nights in a row, one calendar day apart, ending at nights[i]: the index of the first of them."""
+    while i and nights[i]["gap"] == 1:
+        i -= 1
+    return i
+
+
+def beat_ten_nights_running(asof):
+    n = anchor("2026-12-25-a", "beat ten-nights-running")
+    b = Beat("ten-nights-running", n, "era", "full")
+    i1 = night_of[gid_of(n)]
+    i0 = daily_run(i1)
+    L = i1 - i0 + 1
+    before = max(i - daily_run(i) + 1 for i in range(i0))
+    b.need(L in WORDS and L > before, "the longest run of nights")
+    k0 = nights[i0]["g0"]
+    ks = list(range(k0, n + 1))
+    b.span = [k0, n]
+    allin = [q for q in registered if all(q in ppl(k) for k in ks)]
+    b.need(len(allin) == 2, "two players in every game of the run")
+    ym = G(n)["date"][:7]
+    per = Counter(G(k)["date"][:7] for k in range(1, n + 1))
+    mk = [k for k in range(1, n + 1) if G(k)["date"][:7] == ym]
+    nxt = max((v, m) for m, v in per.items() if m != ym)
+    b.need(per[ym] > 2 * nxt[0], "more than twice any other month")
+    w, stopped = W(n), max(ppl(n), key=lambda q: streak_at(n - 1, q))
+    st = streak_at(n - 1, stopped)
+    b.need(w != stopped and st == max(longest_streak(q, n) for q in registered if own(q, 1, n)),
+           "the winner stops what would have been a record streak")
+    away = drought_at(n - 1, w)
+    b.focus = [*allin, w]
+    b.headline = f"{cap(WORDS[L])} nights in a row"
+    a_, z_ = sorted(allin, key=lambda q: -wins_in(q, k0, n))
+    b.body = (f"The group plays every night from {b.drange(G(k0)['date'], G(n)['date'])}, {b.i(len(ks), 'games in the run')} "
+              f"games, Christmas Eve and Christmas Day included. The longest run of nights before was "
+              f"{b.i(before, 'nights in the previous longest run')}. {T(a_)} and {T(z_)} play all "
+              f"{b.i(len(ks), 'games in the run')}: {T(a_)} wins {b.i(wins_in(a_, k0, n), 'wins in the run')} and {T(z_)} "
+              f"{b.i(wins_in(z_, k0, n), 'wins in the run')}. On Christmas Day {T(w)} beats the table {b.score(n)}, a first win "
+              f"in {b.i(away + 1, 'games since the last win')} games, and denies {T(stopped)} a record {b.o(st + 1, 'wins in a row')} "
+              f"win in a row. That is {b.i(per[ym], 'games in the month')} games so far this "
+              f"{MONTHS[int(ym[5:]) - 1]}. The next busiest month, {MONTHS[int(nxt[1][5:]) - 1]} {b.v(nxt[1][:4], 'year')}, "
+              f"had {b.i(nxt[0], 'games in the next busiest month')}.")
+    b.need(mk[-1] == n, "counted to this game")
+    y, m = map(int, G(1)["date"][:7].split("-"))
+    cols = []
+    while f"{y}-{m:02d}" <= ym:
+        cols.append({"y": y, "m": m, "label": MON[m - 1], "v": per.get(f"{y}-{m:02d}", 0)})
+        y, m = (y, m + 1) if m < 12 else (y + 1, 1)
+    b.set_chart("month_bars", 320, 110, {"cols": cols, "highlight": len(cols) - 1}, n, "Games played each month.")
+    return b
+
+
 # --- 31 ----------------------------------------------------------------------------------------------------
 def beat_what_changed(asof):
     n = asof
@@ -2112,7 +2586,10 @@ COMPOSERS = [beat_game_1, beat_new_shores, beat_robber_on_the_leader, beat_at_de
              beat_dh_straight_to_number_one, beat_nd_the_constant, beat_dh_january, beat_the_road_changes_hands,
              beat_back_from_one_percent, beat_leads_that_hold, beat_the_long_pause, beat_six_at_the_table,
              beat_the_mirror, beat_ms_needed_good_dice, beat_ld_drought_ends, beat_six_winners, beat_ms_leads_alone,
-             beat_the_duel, beat_closest_game, beat_dh_retakes_the_top, beat_what_changed, beat_where_things_stand]
+             beat_the_duel, beat_closest_game, beat_dh_retakes_the_top, beat_the_first_table_returns,
+             beat_three_on_thanksgiving, beat_highest_and_lowest, beat_jd_drought_ends, beat_dh_first_there_and_beaten,
+             beat_all_within_a_point, beat_nd_both_crowns, beat_three_by_a_point, beat_five_in_a_night,
+             beat_nd_four_straight, beat_ten_nights_running, beat_what_changed, beat_where_things_stand]
 
 # A beat whose composer fails (a premise that stopped being true, or data it did not expect) is left out with a
 # warning, so one beat never takes the whole History tab down.
@@ -2298,8 +2775,8 @@ for b in beats_out:
 ns = [b["n"] for b in beats_out]
 if ns != sorted(ns):
     problems.append("beats are not in anchor order")
-if not 22 <= len(beats_out) <= 32:
-    problems.append(f"{len(beats_out)} beats; expected 22 to 32")
+if not 30 <= len(beats_out) <= 48:
+    problems.append(f"{len(beats_out)} beats; expected 30 to 48")
 if len({b["id"] for b in beats_out}) != len(beats_out):
     problems.append("duplicate beat ids")
 for gid, rc in recaps.items():
@@ -2309,12 +2786,13 @@ for gid, rc in recaps.items():
 for pid in players_out:
     if is_bot(pid) or is_guest(pid):
         problems.append(f"{pid} listed as a player")
-# The pacing limits were set for the story at game 102. Every new game lengthens the track, and games after the
+# The pacing limits were set for the story at game 140. Every new game lengthens the track, and games after the
 # last written beat make a quiet stretch at the end, so going over them is a warning (time to tune PACE or write
 # a beat), never a reason to stop the History tab updating.
 _t, _h, _e, _q, _s = pacing_estimate(800)
-if (_t + 800) / 800 > 50:
-    warn("pacing", f"track {(_t + 800) / 800:.1f} stage heights at an 800 px stage, over the 50 it was designed for")
+if (_t + 800) / 800 > MAX_STAGES:
+    warn("pacing", f"track {(_t + 800) / 800:.1f} stage heights at an 800 px stage, over the "
+         f"{MAX_STAGES} it was designed for")
 if _q > 2 * 800:
     warn("pacing", f"a quiet stretch of {_q:.0f} px is longer than 2 stage heights; a new beat would break it up")
 if problems:

@@ -125,17 +125,21 @@ def describe_changes(changes):
 
 
 def winning_move(ev, seats, winner, go):
-    """How the game ended: the winner's last scoring action, or the reveal of VP cards."""
+    """How the game ended: what the winner scored on the final turn, or the reveal of VP cards. The last vp_events
+    row is always on the final roll; a winner who only shows VP cards there last scored on an earlier turn."""
     w = seats.index(winner) + 1
     reveal = next((ch.get("vp_cards", 0) for e in ev["vp_events"] if e.get("action") == "reveal"
                    for ch in e["changes"] if ch["seat"] == w), 0)
     last = next((e for e in reversed(ev["vp_events"]) if e.get("action") != "reveal" and e.get("actor") == w
                  and e.get("phase") != "setup"), None)
     t = len(ev.get("roll_log") or [])
-    what = describe_changes(last["changes"]) if last else ""
+    on_final = last and last["roll_index"] == ev["vp_events"][-1]["roll_index"]
+    what = describe_changes(last["changes"]) if on_final else ""
     kind = (go or {}).get("kind")
     if kind == "reveal" and reveal:
         text = f"reveals {reveal} VP {'card' if reveal == 1 else 'cards'} to win"
+    elif not what and reveal:
+        text = f"finishes it with {reveal} hidden VP {'card' if reveal == 1 else 'cards'}"
     elif kind == "walk_off":
         text = f"wins it on the final turn{' with ' + what if what else ''}"
     else:

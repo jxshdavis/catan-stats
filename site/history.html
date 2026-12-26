@@ -697,7 +697,7 @@
       return svgOpen(w, ky + 6, `Games ${d.games[0].n} to ${d.games[total - 1].n}: ${cnt.led} ${d.key.led}, ${cnt.walk_off} ${d.key.walk_off}, ${cnt.reveal} ${d.key.reveal}`) + o + "</svg>";
     };
 
-    // Wins above expected for two players, on one scale that is reused later.
+    // Wins above expected for two or three players, on one scale that is reused later.
     CHARTS.wae_lines = (d) => {
       const w = 340, h = 140, pl = 26, pr = 76, pt = 10, pb = 20;
       const sx = (n) => pl + ((n - d.x[0]) / (d.x[1] - d.x[0])) * (w - pl - pr);
@@ -827,12 +827,38 @@
       o += playerLine(d.pid, polyD(d.points.map((p) => [sx(p[0]), sy(p[1])])), 1.5);
       const mx = sx(d.min.turn), my = sy(d.min.v);
       o += dot(mx, my, 2.5, d.pid, 0.6);
-      o += lineEl(mx, my - 4, mx, sy(30), "muteds a-txt", ` style="stroke-width:.75"`) + T(mx, sy(30) - 4, d.min.text, "k b a-txt", "middle");
-      const ex = sx(d.end.turn), ey = sy(d.end.v);
-      o += dot(ex, ey, 2.5, d.pid, 0.95);
-      o += T(ex, ey - 9, d.end.text, "k a-txt", "end");
+      // the low is named just above it, or above the whole plot when it is the last point drawn
+      const ly = d.end ? sy(30) : sy(100) - 2;
+      o += lineEl(mx, my - 4, mx, ly, "muteds a-txt", ` style="stroke-width:.75"`)
+        + (d.end ? T(mx, ly - 4, d.min.text, "k b a-txt", "middle") : T(w - 2, ly - 4, d.min.text, "k b a-txt", "end"));
+      if (d.end) {
+        const ex = sx(d.end.turn), ey = sy(d.end.v);
+        o += dot(ex, ey, 2.5, d.pid, 0.95);
+        o += T(ex, ey - 9, d.end.text, "k a-txt", "end");
+      }
       o += T(sx(d.x[0]), h - 4, "turn " + d.x[0], "m s") + T(sx(d.x[1]), h - 4, "turn " + d.x[1], "m s", "end");
-      return svgOpen(w, h, `${ini(d.pid)}'s win chance by turn: low of ${d.min.text}; ${d.end.text}`) + o + "</svg>";
+      return svgOpen(w, h, `${ini(d.pid)}'s win chance by turn: ${d.end ? `low of ${d.min.text}; ${d.end.text}` : d.min.text}`) + o + "</svg>";
+    };
+
+    // Games a month from the first month to this one: the month being told in ink, empty months left as gaps.
+    CHARTS.month_bars = (d) => {
+      const w = 340, n = d.cols.length, pitch = w / n, bw = r2(Math.min(12, pitch - 3)), top = 16, ph = 78, base = top + ph;
+      const mx = Math.max(...d.cols.map((c) => c.v), 1);
+      let o = "";
+      d.cols.forEach((c, i) => {
+        const x = i * pitch, cx = x + pitch / 2, hh = (c.v / mx) * ph, hi = i === d.highlight;
+        if (c.v) {
+          o += `<rect x="${r2(cx - bw / 2)}" y="${r2(base - hh)}" width="${bw}" height="${r2(hh)}" class="${hi ? "inkf" : "ink2f"} a-by" style="${hi ? "" : "fill-opacity:.45;"}transform-origin:0 ${base}px"/>`;
+          o += T(cx, base - hh - 4, String(c.v), (hi ? "k b" : "m") + " s a-txt", "middle");
+        }
+        o += T(cx, base + 13, c.label[0], (hi ? "k b" : "m") + " s", "middle");
+        if (c.m === 1 || i === 0) {
+          if (i) o += lineEl(x, base + 4, x, base + 29, "hair");
+          o += T(x + 3, base + 28, String(c.y), "m s");
+        }
+      });
+      o += lineEl(0, base + 0.5, w, base + 0.5, "axisl");
+      return svgOpen(w, base + 32, "Games a month: " + d.cols.filter((c) => c.v).map((c) => `${c.label} ${c.y} ${c.v}`).join(", ")) + o + "</svg>";
     };
 
     // Two short lists of firsts.
@@ -909,7 +935,7 @@
       return svgOpen(Math.max(right + 8, 300), zero + 88, `${ini(d.pid)}'s ${d.cols.length} games without a win: dice luck by game and finishing place. ${d.note}.`) + o + "</svg>";
     };
 
-    // Six chips in a row.
+    // Winners in order, one chip per game.
     CHARTS.chips = (d) => `<div class="hc chips" role="group" aria-label="${esc(d.items.map((q) => `game ${q.n} ${ini(q.pid)}`).join(", "))}">`
       + d.items.map((q, i) => `<span class="chip2 a-dot" style="--c:${col(q.pid)};--o:${r2((i / d.items.length) * 0.8)}"><span><i></i>${esc(ini(q.pid))}</span><small>${q.n}</small></span>`).join("") + "</div>";
 
@@ -1736,7 +1762,7 @@
     (function method() {
       const ax = M.axis, longest = H.breaks.reduce((a, b) => (b.days > a.days ? b : a), H.breaks[0]);
       const formula = (s) => esc(String(s).replace(/\*/g, "×"));
-      const charts = BEATS.filter((b) => b.chart).length, chanceBeat = BEATS.find((b) => b.chart && b.chart.type === "chance_line");
+      const charts = BEATS.filter((b) => b.chart).length, chanceNs = BEATS.filter((b) => b.chart && b.chart.type === "chance_line").map((b) => b.n);
       $("methodBody").innerHTML = `<dl class="mkey">
         <dt>Time</dt><dd>One axis for the whole history, in units of one game. Games on the same night sit side by side; nights at most ${ax.break_days} days apart are ${ax.night_gap_u} of a unit apart; a longer break folds into ${formula(ax.break_u)} units, drawn as two slanted marks on the floor, with its length on the month row below them where there is room (${H.breaks.length} breaks, the longest ${longest.days} days). A break's length is the number of days between the two game dates. The calendar is not to scale.</dd>
         <dt>Pace</dt><dd>Scrolling moves a cursor along that axis: ${PAC.px_game} px of scroll per game, ${PAC.px_night} px across a short gap between nights, and ${formula(PAC.px_break)} px across a folded break. Before each beat the cursor slows over its last game (${PAC.ease_px} px, easing out), then stands still while the beat is read: for the height of the window plus ${FADE} px at each end, in which the card fades in and out. The card is fully legible for a whole window height, so one press of Space or Page Down never carries a beat past unread; its chart draws in between ${DRAW[0]} and ${DRAW[1]} px into the stop, as the card arrives. Time then picks up again over the next unit. Beats less than ${PAC.merge_u} units apart share one slow-down. Everything on screen is a function of the scroll position, so scrolling back plays it in reverse.</dd>
@@ -1745,7 +1771,7 @@
         <dt>${esc(M.labels.mw)}</dt><dd>The player with the most career wins after each game, striped in each colour when two or more are tied.</dd>
         <dt>Leaderboard #1</dt><dd>The player with the most wins above expected after each game, among players with ${CROWN_MIN} or more games, ties broken by average share of the points. It starts at game ${firstLb + 1}, and it is hatched in games its holder did not play. Expected wins are the sum of 1 divided by the number of seats over the games a player played; wins above expected are wins minus that. The 95% luck band is the central 95% of what wins above expected would be if every game were a 1 in n draw, n being the seats at the table.</dd>
         <dt>Beats</dt><dd>${BEATS.length} short pieces of writing, ${charts} with a chart made for them. Each is placed at the game as of which it is true. Words like "yet", "so far" and "the first" are worked out on the games up to that point only; any sentence that reaches past it begins "${esc(M.labels.asof)}" or "Looking back from game ${ASOF.n}". A chart that uses later games says so under it.</dd>
-        <dt>Definitions</dt><dd>Dice luck is the resource cards a seat's dice paid out minus what its buildings should have earned on average. At one table, the luckiest and the worst dice are ranked by those cards; a record across games compares winners relative to what their dice should have paid, since games differ in length. Only robber moves and trades made by people at the table count. The leader on the board is the person with the most visible points, read at the moment of the robber move or the trade. For the robber, when several opponents are level at the top each counts as the leader, and the random rate is the share of the hexes the robber could have gone to that touch one of them. For trades, only trades made while one player led alone count, and a random pair of partners would include the leader 2 times in n, n being the people at the table. A winner "ahead before the last turn" led on the board for good before the final turn; "won on the last turn" was level or behind and won on it; "won by a reveal" was decided by hidden VP cards. A three-seat game is counted by seats at the table. ${chanceBeat ? `The win chance in game ${chanceBeat.n} comes from the site's model, fitted on all ${ASOF.n} games; it counts the dev cards in each hand but cannot see what they are. ` : ""}The closeness index is the site's own.</dd>
+        <dt>Definitions</dt><dd>Dice luck is the resource cards a seat's dice paid out minus what its buildings should have earned on average. At one table, the luckiest and the worst dice are ranked by those cards; a record across games compares winners relative to what their dice should have paid, since games differ in length. Only robber moves and trades made by people at the table count. The leader on the board is the person with the most visible points, read at the moment of the robber move or the trade. For the robber, when several opponents are level at the top each counts as the leader, and the random rate is the share of the hexes the robber could have gone to that touch one of them. For trades, only trades made while one player led alone count, and a random pair of partners would include the leader 2 times in n, n being the people at the table. A winner "ahead before the last turn" led on the board for good before the final turn; "won on the last turn" was level or behind and won on it; "won by a reveal" was decided by hidden VP cards. How far down a winner was counts everyone's points, hidden VP cards included. A three-seat game is counted by seats at the table. ${chanceNs.length ? `The win ${chanceNs.length > 1 ? "chances in games" : "chance in game"} ${chanceNs.join(" and ")} ${chanceNs.length > 1 ? "come" : "comes"} from the site's model, fitted on all ${ASOF.n} games; it counts the dev cards in each hand but cannot see what they are. ` : ""}The closeness index is the site's own.</dd>
         <dt>Colours</dt><dd>Each player keeps one colour throughout. A colour too close to the page (under ${CASE_MIN}:1 contrast) gets a thin darker edge so it stays visible; which colours get it is worked out from the theme in use.</dd>
         <dt>Names</dt><dd>Players appear by initials; anyone without an account is "guest".</dd>
       </dl>`;

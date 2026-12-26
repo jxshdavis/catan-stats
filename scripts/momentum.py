@@ -152,7 +152,8 @@ def play_of_the_game(ev, winner_seat):
 def go_ahead(ev, winner_seat):
     """The last action that took M from <= 0 to > 0 on board VP, the final reveal of VP cards counting as
     its own pseudo-event. Class: "led" (for good before the final turn), "walk_off" (inside the final
-    turn) or "reveal" (hidden VP cards decided it)."""
+    turn) or "reveal" (hidden VP cards decided it). The last vp_events row is always on the game's final roll;
+    the winner's last scoring turn can be earlier, when all they add at the end is VP cards."""
     vpe = ev["vp_events"]
     w = winner_seat - 1
     M = [e["board_vp"][w] - max(v for j, v in enumerate(e["board_vp"]) if j != w) for e in vpe]
@@ -166,7 +167,7 @@ def go_ahead(ev, winner_seat):
     units = [u for u in turn_units([e for e in vpe if e.get("action") != "reveal"]) if u["key"][0] == winner_seat]
     final_start = units[-1]["rows"][0] if units else len(vpe)
     e = vpe[last]
-    kind = "reveal" if e.get("action") == "reveal" else "walk_off" if last >= final_start else "led"
+    kind = "reveal" if e.get("action") == "reveal" else "walk_off" if last >= final_start and e["roll_index"] == vpe[-1]["roll_index"] else "led"
     return {"kind": kind, "roll_index": e["roll_index"], "action": e.get("action"),
             "gap_before": (M[last - 1] if last else 0)}
 

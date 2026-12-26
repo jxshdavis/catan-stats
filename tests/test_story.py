@@ -51,6 +51,16 @@ class StoryTest(unittest.TestCase):
         self.game, self.ev, self.stats = synthetic()
         self.story = story.compute([self.game], {"g1": self.ev}, self.stats)["g1"]
 
+    def test_winning_move_only_names_what_was_scored_on_the_final_turn(self):
+        ev = {"seats": ["a", "b"], "roll_log": [{}] * 12, "vp_events": [
+            vpe(6, 1, [5, 3], {"type": "city", "seat": 1}, action="city"),
+            vpe(11, None, [6, 3], {"type": "reveal", "seat": 1, "vp_cards": 1}, action="reveal", phase="end")]}
+        move, revealed = story.winning_move(ev, ev["seats"], "a", {"kind": "led"})
+        self.assertEqual((move["text"], revealed), ("finishes it with 1 hidden VP card", 1))
+        ev["vp_events"][0]["roll_index"] = 11
+        move, _ = story.winning_move(ev, ev["seats"], "a", {"kind": "led"})
+        self.assertEqual(move["text"], "finishes it with a city, plus 1 hidden VP card")
+
     def test_lead_events_and_share(self):
         leads, share, last = story.lead_story(self.ev, self.ev["seats"])
         self.assertEqual([(e["t"], e["seat"], e["first"]) for e in leads], [(2, 1, True), (7, 0, False)])
