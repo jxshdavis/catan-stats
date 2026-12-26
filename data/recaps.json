@@ -828,6 +828,18 @@
    "headline": "Land Ho: ND Settles It on the Final Turn",
    "recap": "ND won it in the grandest way available: a settlement and an island bonus on turn 79 that took the lead 14 to 11 and finished the job on 16 VP. Before that came a Longest Road custody battle with JD that kept changing hands, including a JD reign at turn 54 that lasted exactly until ND took it straight back at turn 55. JD's last heist at turn 69 put them up 11 to 9 and within 3 of winning, so ND ran the island trick twice: once at turn 76 for a 3 VP swing, then again to close it out. The dice adored ND to the tune of 109 cards against 92 expected, and the table answered by robbing ND of 9 cards, which ND treated as a modest tax on genius. JD and LD shared second on 12, with LD bringing the best opening of the night and picking up Largest Army at turn 71, just in time to watch.",
    "model": "claude-opus-5-5"
+  },
+  "2026-12-24-a": {
+   "hash": "ecdf24d4a4ff8d9c",
+   "headline": "ND Turns 19 Dots Into a New Shores Empire",
+   "recap": "ND closed out game 139 on turn 95 with one final settlement, reaching 14 VP and leaving JD 4 points behind. The masterpiece came on turn 68: a settlement plus an island bonus that swung 3 VP against the nearest rival and grabbed the lead 11 to 8, and ND never gave it back. ND did all this from the weakest opening at the table, 19 dots, while getting robbed of 12 cards, more than anyone, which is like winning a marathon while someone keeps stealing your shoes. JD traded the lead back and forth with LD and picked up Largest Army, but discarding 13 cards to 7s left the army well fed and the empire small. LD collected 59 cards from dice against 80 expected and spent the night finding out how cold New Shores can get.",
+   "model": "claude-opus-5-5"
+  },
+  "2026-12-25-a": {
+   "hash": "15ee1f172f2eb479",
+   "headline": "MS Unwraps Largest Army to Seal Christmas Masterpiece",
+   "recap": "MS closed out Christmas Day by unwrapping Largest Army on turn 77 to hit 14, already leading going into that final turn and finishing 5 clear of JD, like a monarch accepting a crown that was always theirs. Before that, MS and JD passed Longest Road back and forth like a fruitcake nobody would keep: MS took it on turn 21, JD grabbed it on turn 30, and MS took it back for good on turn 37. In between came the masterstroke on turn 33, when MS planted a settlement and pocketed an island bonus in a single turn for a 3 VP swing, seafaring vision that maritime scholars will be studying for generations. JD had 9 cards stolen and 12 more blocked by the robber, while LD turned the best opening at the table into 16 cards discarded to 7s, an extremely generous way to get into the giving spirit.",
+   "model": "claude-opus-5-5"
   }
  }
 }
