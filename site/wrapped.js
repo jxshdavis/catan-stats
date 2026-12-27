@@ -1,4 +1,4 @@
-// Catan Wrapped (wrapped.html): each player's year at the table and the table's finale, as phone-sized cards.
+// Catan Wrapped 2025 (wrapped-2025.html; later years are their own page, wrapped.html): each player's year at the table and the table's finale, as phone-sized cards.
 // Story shows one card at a time (tap the sides, or use the arrow keys); All cards lays a reel out at once.
 // The cards' markup, styles and view logic come from wrapped-cards.js, which wrapped-2025/port_to_site.py
 // generates from the Wrapped canvas. This file only draws them and moves between them.
@@ -11,7 +11,7 @@
   const C = window.WRAPPED_CARDS;
   const page = document.getElementById("wr-page");
   const status = document.getElementById("wr-status");
-  const year = Object.keys(YEARS).sort().pop();
+  const year = YEARS["2025"] ? "2025" : "";
   if (!year || !C) {
     page.innerHTML = '<p class="wr-empty">No Wrapped yet. It comes out in December.</p>';
     return;

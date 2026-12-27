@@ -1,4 +1,4 @@
-/* Catan Wrapped (wrapped.html): a dark stage for the phone-sized cards, which bring their own colours and type.
+/* Catan Wrapped 2025 (wrapped-2025.html): a dark stage for the phone-sized cards, which bring their own colours and type.
    The cards' animation styles come from wrapped-cards.js. --s is the card scale, set by wrapped.js. */
 :root { color-scheme: dark; --s: 1; --ink: #f3efe6; --dim: #b9b5ac; --line: #4a4743; --gold: #e3b23c; }
 html, body { margin: 0; background: #0d0c0b; color: var(--ink); font-family: Inter, system-ui, sans-serif; }

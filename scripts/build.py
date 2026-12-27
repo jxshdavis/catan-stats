@@ -926,7 +926,7 @@ HISTORY_SCRIPT = Path(__file__).resolve().parent / "history.py"
 
 
 def add_wrapped(data_dir, out_dir):
-    """Write data/wrapped.js for Catan Wrapped (wrapped.html): every year's reels from data/wrapped/<year>.json,
+    """Write data/wrapped.js for the 2025 Wrapped (wrapped-2025.html; from 2026 the page carries its own data): every year's reels from data/wrapped/<year>.json,
     as one script so the page also works opened from disk. Those files come from the Wrapped pipeline, which
     lives outside this repo (it needs Claude); with none, the page says Wrapped isn't out yet."""
     years = {p.stem: load_json(p) for p in sorted((data_dir / "wrapped").glob("*.json"))}

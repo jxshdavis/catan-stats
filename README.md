@@ -197,16 +197,20 @@ The History tab (`site/history.html`) is the group's story as one long scroll: t
 
 ## Catan Wrapped
 
-The Wrapped page (`site/wrapped.html`) is each player's year-end reel, plus the table's finale. The reels are phone-sized cards, like Spotify Wrapped.
+The Wrapped page is each player's year-end reel, plus the table's finale. The reels are phone-sized cards, like Spotify Wrapped. `site/wrapped.html` is the latest year (2026) and `site/wrapped-2025.html` the first one.
+
+`site/wrapped.html` is one generated file with its own styles, scripts, fonts and data. Don't edit it by hand: `publish_site.py <year>` in `../wrapped/`, outside this repo, writes it. `wrapped.html#jd` opens JD's reel, `#jd-7` its 7th card, `#table` the finale and `#luck` the luck cards.
+
+The rest of this section is about the 2025 page.
 - **Story view:** one card at a time. Tap the right or left side, or use the arrow keys.
 - **All cards view:** a whole reel laid out at once.
-- **Links:** `wrapped.html#jd` opens JD's reel, `#jd/7` its 7th card, `#jd/all` every card, and `#table` the finale. With no link it opens on the player highlighted on the main site.
+- **Links:** `wrapped-2025.html#jd` opens JD's reel, `#jd/7` its 7th card, `#jd/all` every card, and `#table` the finale. With no link it opens on the player highlighted on the main site.
 
 The reels are made outside this repo, in `../wrapped-2025/`, because writing their copy needs Claude. That folder's `port_to_site.py` writes two things here:
 - `site/wrapped-cards.js`: the cards' markup, animations and view logic, copied from the Wrapped canvas where they're designed. Don't edit it by hand.
 - `data/wrapped/<year>.json`: the data the cards show.
 
-`site/wrapped.js` draws the cards and moves between them. `build.py` writes every year's data to `dist/data/wrapped.js`, and the page shows the latest year. With no `data/wrapped/` folder, the page says Wrapped isn't out yet.
+`site/wrapped.js` draws the cards and moves between them. `build.py` writes every year's data to `dist/data/wrapped.js`, and the page shows 2025. With no `data/wrapped/` folder, the page says Wrapped isn't out yet.
 
 ## Phone widget
 
