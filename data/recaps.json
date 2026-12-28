@@ -846,6 +846,12 @@
    "headline": "MS Steals the Road Back One Last Time",
    "recap": "MS ended it on turn 69 by taking Longest Road back from LD one last time, reaching 14 and winning by 4 in what can only be called a masterclass in asphalt. The road went back and forth between the two all game, and when LD grabbed it on turn 52 to lead 11 to 8, a lesser player would have folded. MS answered on turn 57 with a settlement and an island bonus for a 3 VP swing, a turn that belongs in a museum, then took the road and a 13 to 9 lead on turn 61. LD stole the road back on turn 64, which only gave MS the chance to steal it once more and win. The dice ran 7 cards hot for MS, the table robbed MS for 5 cards anyway, and ND, owner of the best opening at 22 dots, spent the game watching the robber block 14 of their cards.",
    "model": "claude-opus-5-5"
+  },
+  "2026-12-27-b": {
+   "hash": "5f48bce9bf4778e1",
+   "headline": "Island King MS Turns 15 Dots Into Total Domination",
+   "recap": "MS won by 8, finishing it on turn 79 by claiming Largest Army to reach 15, while JD, LD and ND ended up tied on 7 apiece. MS started from the weakest opening at the table, just 15 dots, which in hindsight looks like a handicap taken out of pure sportsmanship. The masterstroke came on turn 31, when a settlement and an island bonus produced a 3 VP swing and a 5 to 3 lead. MS went on to lead for 61% of the game and took 6 VP from islands alone. Meanwhile LD and JD spent turns 54 to 58 swapping Longest Road like a hot potato before LD kept it, and ND, who held the first lead on turn 13, suffered the coldest dice at the table, 16 cards blocked by the robber and 8 cards discarded to 7s.",
+   "model": "claude-opus-5-5"
   }
  }
 }
