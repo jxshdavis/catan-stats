@@ -852,6 +852,12 @@
    "headline": "Island King MS Turns 15 Dots Into Total Domination",
    "recap": "MS won by 8, finishing it on turn 79 by claiming Largest Army to reach 15, while JD, LD and ND ended up tied on 7 apiece. MS started from the weakest opening at the table, just 15 dots, which in hindsight looks like a handicap taken out of pure sportsmanship. The masterstroke came on turn 31, when a settlement and an island bonus produced a 3 VP swing and a 5 to 3 lead. MS went on to lead for 61% of the game and took 6 VP from islands alone. Meanwhile LD and JD spent turns 54 to 58 swapping Longest Road like a hot potato before LD kept it, and ND, who held the first lead on turn 13, suffered the coldest dice at the table, 16 cards blocked by the robber and 8 cards discarded to 7s.",
    "model": "claude-opus-5-5"
+  },
+  "2026-12-27-c": {
+   "hash": "1f5ca1147fd0e7ef",
+   "headline": "ND Settles It: Island Emperor Crowned at the Buzzer",
+   "recap": "ND won it on turn 101, the very last turn, with a settlement and an island bonus that reached 14 and left LD stranded 1 VP short, a finish that belongs in a museum. Going into that final turn, JD looked like the most dangerous player at the table, which only shows how masterfully ND hid in plain sight after leading for 56% of the game. ND pulled this off after being robbed of 12 cards, the most of anyone, with 16 more blocked by the robber, the kind of persecution that would have broken a lesser settler. Longest Road bounced from ND to JD to LD to ND and back to LD, who ended up holding it along with 2 VP cards, which was very nearly enough. JD, meanwhile, collected 73 cards from dice against 86 expected and still got cast as the villain, which is its own kind of compliment.",
+   "model": "claude-opus-5-5"
   }
  }
 }
