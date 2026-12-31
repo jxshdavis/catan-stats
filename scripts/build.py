@@ -45,7 +45,7 @@ SITE = ROOT / "site"
 DIST = ROOT / "dist"
 
 VP_SOURCES = ["settlements", "cities", "vp_cards", "largest_army", "longest_road", "islands", "other"]
-EXPANSIONS = {"base": "Base", "seafarers": "Seafarers"}  # add more here as you play them
+EXPANSIONS = {"base": "Base", "seafarers": "Seafarers", "skerry": "Faralon"}  # add more here as you play them
 SCENARIOS = {  # per expansion; each one gets its own leaderboard filter
     "seafarers": {
         "new_shores": "New Shores",
@@ -55,6 +55,7 @@ SCENARIOS = {  # per expansion; each one gets its own leaderboard filter
         "six_islands": "Six Islands",
         "new_world": "New World",
     },
+    "skerry": {"archive": "Club islands", "archipelago": "Free islands", "mainland": "One island"},
 }
 DEV_CARDS = ["knight", "victory_point", "road_building", "year_of_plenty", "monopoly"]
 DICE_FACES = list(range(2, 13))
@@ -992,7 +993,7 @@ def build(check_only=False, data_dir=DATA, out_dir=DIST, write_recaps=False):
         return 0
 
     site_cfg = data_dir / "site.json"
-    site = load_json(site_cfg) if site_cfg.exists() else {"title": "Catan Stats"}
+    site = load_json(site_cfg) if site_cfg.exists() else {"title": "Faralon Stats"}
     name_mode = site.get("player_names", "usernames")
     if name_mode not in NAME_MODES:
         print(f"error: site.json: player_names must be one of {', '.join(NAME_MODES)}", file=sys.stderr)

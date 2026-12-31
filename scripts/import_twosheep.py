@@ -346,7 +346,7 @@ def plan(players_doc, games_doc, summaries, tz):
         existing = by_tsid.get(g["twosheep_id"])
         if existing is None:
             day = datetime.fromisoformat(g["date"]).date()
-            candidates = [e for e in games if not e.get("twosheep_id") and same_result(e, g)
+            candidates = [e for e in games if not e.get("twosheep_id") and e.get("platform") != "skerry" and same_result(e, g)
                           and abs((datetime.fromisoformat(e["date"]).date() - day).days) <= 1]
             if len(candidates) == 1:
                 existing = candidates[0]

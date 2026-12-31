@@ -1,4 +1,4 @@
-# Catan Night
+# Faralon Stats
 
 A static stats site for our Catan group: a leaderboard ranked by wins above expected, player pages, head-to-head records, and per-game dice and production. The data lives in this repo as JSON. A Python script computes every stat, and GitHub Pages serves the result.
 
@@ -48,6 +48,18 @@ The importer:
 - sets turns, dice, resources from dice, dev cards bought and VP breakdown from the replay stats, replacing anything typed in from the end screen (the replay is checked against TwoSheep's result; screenshots were not), lists each value it replaced, and rewrites `data/replays.json` with the rest.
 
 `python scripts/import_twosheep.py --accounts` lists every account in the fetched games with the usernames it has used and whose it is. To add someone, put their hash in a player's `twosheep_accounts` and re-run the import: their old guest rows become theirs.
+
+### Faralon games
+
+Run these commands before `build.py` to add finished Faralon games. The scripts, raw files and environment variables keep their original names for compatibility.
+
+```bash
+python scripts/fetch_skerry.py             # saves new finished games to raw/skerry/ (needs SKERRY_URL and SKERRY_KEY in .env)
+python scripts/import_skerry.py            # dry run
+python scripts/import_skerry.py --write    # adds them to data/games.json
+```
+
+The importer uses each seat’s stats profile to identify players. It counts games with at least three seats and two group members, and skips games won by bots. They appear under **Faralon** and **All games**. The dashboard shows points, seats, rolls, goods from dice and game length. Turn-by-turn charts require a TwoSheep replay.
 
 ## Deploying to GitHub Pages
 
@@ -107,8 +119,9 @@ Only `id`, `date`, `winner`, and each player's `player` and `vp` are required. T
 | `id` | Unique game id. Date plus a letter works well. |
 | `date` | `YYYY-MM-DD`. Games are ordered by date, then id, for the running totals, so letter same-day games in the order they were played. |
 | `twosheep_id` | The replay id from `old.twosheep.io/replay/<id>`. Set by the importer; the game page links to the replay. |
-| `settings.expansion` | `"seafarers"` or `"base"`. Drives the game type filter. Add new types to `EXPANSIONS` in `scripts/build.py`. |
-| `settings.scenario` | For Seafarers: `"new_shores"`, `"four_islands"`, `"through_the_desert"`, `"fog_islands"`, `"six_islands"` or `"new_world"`. Leave `null` if you don't remember; the game still counts under Seafarers. Add scenarios to `SCENARIOS` in `scripts/build.py`. |
+| `skerry_id` | Stable Faralon game ID. The importer uses it to skip games already in the dashboard. |
+| `settings.expansion` | `"seafarers"`, `"base"` or `"skerry"` (displayed as Faralon). Drives the game type filter. Add new types to `EXPANSIONS` in `scripts/build.py`. |
+| `settings.scenario` | Seafarers uses `"new_shores"`, `"four_islands"`, `"through_the_desert"`, `"fog_islands"`, `"six_islands"` or `"new_world"`. Faralon uses `"archive"` (Club islands), `"archipelago"` (Free islands) or `"mainland"` (One island). A game with a `null` scenario still counts under its expansion. Add scenarios to `SCENARIOS` in `scripts/build.py`. |
 | `settings.vp_to_win` | Target VP, which varies by scenario. TwoSheep leaves the default of 10 out of its summaries, so the importer fills 10 then. When missing, the winner's VP is used instead. |
 | `n_seats` | Number of seats in the game, bots included. Set by the importer; must equal the number of rows in `players`. |
 | `turns` | Turn count (number of rolls). |

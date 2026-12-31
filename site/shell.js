@@ -49,7 +49,7 @@
     `<a href="${key.endsWith(".html") ? key : dest+"#/"+key}" data-nav="${id || key}"${historyPage && key==="history.html"?' aria-current="page"':""}>${icon(ico,20)}${title}</a>`;
   root.innerHTML = `
     <div class="cn-bar wrap">
-      <a class="cn-brand" href="${dest}#/"><img src="mark.svg" width="36" height="40" alt=""><span id="site-title">Catan Night</span></a>
+      <a class="cn-brand" href="${dest}#/"><img src="mark.svg" width="36" height="40" alt=""><span id="site-title">Faralon Stats</span></a>
       <nav class="cn-nav" aria-label="Main">
         ${items.slice(0,3).map(link).join("")}
         <button type="button" id="insights-btn" aria-controls="topics-pop" aria-expanded="false">${icon("bars",20)}Insights${icon("down",15)}</button>

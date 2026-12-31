@@ -66,7 +66,7 @@ html, body { margin: 0; background: #0d0c0b; color: var(--ink); font-family: Int
 .wr-empty { padding: 64px 16px; text-align: center; font-family: Newsreader, Georgia, serif; font-size: 22px; color: var(--dim); }
 
 /* A phone: the header is one row (back arrow, title, player picker, Story/All), so the story card gets the height.
-   .wr-long words are hidden from the eye but still read out ("Catan Night", "Catan Wrapped", "All cards"). */
+   .wr-long words are hidden from the eye but still read out ("Faralon Stats", "Catan Wrapped", "All cards"). */
 @media (max-width: 560px) {
   .wr-top { flex-wrap: nowrap; padding: 8px; gap: 6px; }
   .wr-home { flex: none; padding: 4px 2px; font-size: 18px; line-height: 1; }

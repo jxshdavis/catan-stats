@@ -71,7 +71,7 @@ def data(stats: dict, css: str, name_of) -> dict:
     return {
         "schema": SCHEMA,
         "generated_at": stats.get("generated_at"),
-        "title": (stats.get("site") or {}).get("title") or "Catan Night",
+        "title": (stats.get("site") or {}).get("title") or "Faralon Stats",
         "games": len(view["games"]),
         "leaderboard": board,
         "latest": latest,

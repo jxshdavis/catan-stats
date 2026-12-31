@@ -1,4 +1,4 @@
-/* Catan Night front end. Renders dist/data/stats.json; computes nothing heavy. */
+/* Faralon Stats front end. Renders dist/data/stats.json; computes nothing heavy. */
 (function () {
   "use strict";
   const { lineChart, barChart, Tip, esc, forestPlot, coefPlot, nullBars, markHist, arrow, markerLegend, infoButton } = window.Charts;
@@ -20,6 +20,7 @@
   let ROOT = null;       // stats.json
   let VIEW = "all";      // current filter, kept in the URL as ?view=
   let S = null;          // the current view's stats, plus the shared fields from ROOT
+  const siteTitle = () => S.site?.title || "Faralon Stats";
   let P = {};            // player id -> player stats in the current view
 
   // ---- Formatting helpers ---------------------------------------------------
@@ -391,7 +392,7 @@
     const standingsText = () => {
       const g = latestGame, ps = g.players.slice().sort((a, b) => a.rank - b.rank);
       const nm = (pid) => (P[pid] ? P[pid].name : "a guest");
-      const lines = [`Catan Night standings after game ${g.number} (${fmtDate(g.date)})${VIEW !== "all" ? `, ${viewLabel(VIEW)}` : ""}`, ""];
+      const lines = [`${siteTitle()} standings after game ${g.number} (${fmtDate(g.date)})${VIEW !== "all" ? `, ${viewLabel(VIEW)}` : ""}`, ""];
       for (const p of ranked) {
         const d = p.rank_prev === null || p.rank_prev === undefined ? 0 : p.rank_prev - p.leaderboard_rank;
         lines.push(`${p.leaderboard_rank}. ${p.name}  ${fmtSigned(p.above_expected, 2)}  (${p.wins} ${p.wins === 1 ? "win" : "wins"} in ${p.games})`
@@ -2043,7 +2044,7 @@
     else if (Pages[page]) Pages[page].render(ctx(), parts.slice(1));
     else notFound("That page doesn't exist.");
     scopeLinks(document);
-    const title = S.site.title || "Catan Stats";
+    const title = siteTitle();
     const h1 = main.querySelector("h1");
     document.title = h1 && page !== "" ? `${h1.textContent} | ${title}` : title;
     showScene(page === "h2h" ? "players" : page);
@@ -2101,7 +2102,7 @@
       return;
     }
     setView("all");
-    document.getElementById("site-title").textContent = S.site.title || "Catan Stats";
+    document.getElementById("site-title").textContent = siteTitle();
     document.getElementById("filter-icon").innerHTML = icon("filter",16);
     document.getElementById("hl-icon").innerHTML = icon("highlight",16);
     document.getElementById("built-at").textContent = `Updated ${new Date(S.generated_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}.`;

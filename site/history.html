@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>History | Catan Night</title>
+  <title>History | Faralon Stats</title>
   <meta name="description" content="The story of our Catan group, game by game: milestones, special games and who held the top.">
   <link rel="icon" href="mark.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1731,7 +1731,7 @@
 
     // ---------- intro, coda and method ----------
     const first = G[0], last = G[N - 1];
-    $("lede").textContent = `Every game Catan Night has recorded, ${N} of them from ${fPlain(first.d)} to ${fPlain(last.d)}, as one slow timeline: the milestones, the turns in the standings, and what changed in the way the group plays.`;
+    $("lede").textContent = `Every game recorded on Faralon Stats, ${N} of them from ${fPlain(first.d)} to ${fPlain(last.d)}, as one slow timeline: the milestones, the turns in the standings, and what changed in the way the group plays.`;
     const HOWTO = {
       journey: `Scroll, and time moves forward, slowing to a stop at each of the ${BEATS.length} beats. Underneath runs the race of career wins, one line per player; the dots along its floor are the winners, game by game, and the two ribbons below them show who held most wins and who was leaderboard #1. The arrows at the top right step from beat to beat, and the strip at the bottom jumps anywhere.`,
       list: `The ${BEATS.length} beats follow in order, chapter by chapter. The chart below is the race of career wins, one line per player; the dots along its floor are the winners, game by game, and the two ribbons below them show who held most wins and who was leaderboard #1.`,

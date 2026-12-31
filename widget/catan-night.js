@@ -3,9 +3,9 @@
 // icon-color: deep-green; icon-glyph: trophy;
 
 /*
- * Catan Night widget, for Scriptable (free on the App Store).
+ * Faralon Stats widget, for Scriptable (free on the App Store).
  *
- * Shows the Catan Night leaderboard and the latest game, on the home screen (small, medium, large) or the lock
+ * Shows the Faralon Stats leaderboard and the latest game, on the home screen (small, medium, large) or the lock
  * screen. To highlight your own row: long-press the widget, Edit Widget, and type your initials (say JD) in
  * Parameter. Tapping the widget opens the site; in the medium and large sizes, tapping the latest game opens
  * its page.
@@ -296,11 +296,11 @@ async function main() {
   try {
     const { doc, offline } = await load();
     w = doc.schema > SCHEMA
-      ? message("This widget needs a newer script. Ask for the latest Catan Night widget.", "Widget needs update")
+      ? message("This widget needs a newer script. Ask for the latest Faralon Stats widget.", "Widget needs update")
       : render(doc, offline);
   } catch (err) {
     console.error(err);
-    w = message("Couldn't load Catan Night. The widget will try again soon.", "Catan Night: offline");
+    w = message("Couldn't load Faralon Stats. The widget will try again soon.", "Faralon Stats offline");
   }
   if (config.runsInWidget) Script.setWidget(w);
   else await w.presentMedium(); // a preview when the script is run in the app

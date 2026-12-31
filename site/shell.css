@@ -1,4 +1,4 @@
-/* Catan Night · shared navigation and palette */
+/* Faralon Stats · shared navigation and palette */
 :root, :root[data-theme] {
   --page: light-dark(#f6f6f1,#111c1a); --surface:light-dark(#fffefa,#1a2926);
   --ink:light-dark(#182f29,#f5f5ea); --ink-2:light-dark(#445b54,#becfc7);
